@@ -1,0 +1,114 @@
+{
+  "sites": [
+    { "code": "CW", "type": "central", "name_th": "คลังกลาง บางนา", "timezone": "Asia/Bangkok" },
+    { "code": "BR-SIAM", "type": "branch", "name_th": "สาขาสยาม", "timezone": "Asia/Bangkok", "pilot": true },
+    { "code": "BR-ARI", "type": "branch", "name_th": "สาขาอารีย์", "timezone": "Asia/Bangkok" },
+    { "code": "BR-THONGLOR", "type": "branch", "name_th": "สาขาทองหล่อ", "timezone": "Asia/Bangkok" }
+  ],
+
+  "locations": [
+    { "code": "CW-COLD", "site": "CW", "name_th": "ห้องเย็น 0–4°C" },
+    { "code": "CW-FREEZER", "site": "CW", "name_th": "ห้องแช่แข็ง −18°C" },
+    { "code": "CW-DRY", "site": "CW", "name_th": "คลังของแห้ง" },
+    { "code": "SIAM-FRIDGE", "site": "BR-SIAM", "name_th": "ตู้เย็นครัว" },
+    { "code": "SIAM-DRY", "site": "BR-SIAM", "name_th": "ชั้นของแห้ง" },
+    { "code": "ARI-FRIDGE", "site": "BR-ARI", "name_th": "ตู้เย็นครัว" },
+    { "code": "ARI-DRY", "site": "BR-ARI", "name_th": "ชั้นของแห้ง" },
+    { "code": "THONGLOR-FRIDGE", "site": "BR-THONGLOR", "name_th": "ตู้เย็นครัว" },
+    { "code": "THONGLOR-DRY", "site": "BR-THONGLOR", "name_th": "ชั้นของแห้ง" }
+  ],
+
+  "roles": [
+    { "code": "admin", "name_th": "ผู้ดูแลระบบ" },
+    { "code": "purchasing_manager", "name_th": "ผู้จัดการจัดซื้อ" },
+    { "code": "approver", "name_th": "ผู้อนุมัติ" },
+    { "code": "warehouse_staff", "name_th": "พนักงานคลังกลาง" },
+    { "code": "branch_manager", "name_th": "ผู้จัดการสาขา" },
+    { "code": "branch_staff", "name_th": "พนักงานสาขา" },
+    { "code": "executive", "name_th": "ผู้บริหาร" }
+  ],
+
+  "users": [
+    { "code": "U-ADMIN", "email": "admin@stock.test", "name_th": "อรุณ ผู้ดูแล", "roles": ["admin"], "sites": ["*"] },
+    { "code": "U-PURCH", "email": "purchasing@stock.test", "name_th": "ปิยะ จัดซื้อ", "roles": ["purchasing_manager"], "sites": ["CW"] },
+    { "code": "U-APPROVER", "email": "approver@stock.test", "name_th": "วิภา อนุมัติ", "roles": ["approver"], "sites": ["*"] },
+    { "code": "U-DUAL", "email": "dual@stock.test", "name_th": "ชัยวัฒน์ สองบทบาท", "roles": ["purchasing_manager", "approver"], "sites": ["CW"], "note": "ใช้ทดสอบกติกาห้ามอนุมัติ PO ของตัวเอง" },
+    { "code": "U-WH", "email": "warehouse@stock.test", "name_th": "สมชาย คลัง", "roles": ["warehouse_staff"], "sites": ["CW"] },
+    { "code": "U-MGR-SIAM", "email": "mgr.siam@stock.test", "name_th": "นภา ผจก.สยาม", "roles": ["branch_manager"], "sites": ["BR-SIAM"] },
+    { "code": "U-STAFF-SIAM", "email": "staff.siam@stock.test", "name_th": "ต้น พนักงานสยาม", "roles": ["branch_staff"], "sites": ["BR-SIAM"] },
+    { "code": "U-MGR-ARI", "email": "mgr.ari@stock.test", "name_th": "กมล ผจก.อารีย์", "roles": ["branch_manager"], "sites": ["BR-ARI"] },
+    { "code": "U-MGR-THONGLOR", "email": "mgr.thonglor@stock.test", "name_th": "ธีร์ ผจก.ทองหล่อ", "roles": ["branch_manager"], "sites": ["BR-THONGLOR"] },
+    { "code": "U-EXEC", "email": "exec@stock.test", "name_th": "ศิริ ผู้บริหาร", "roles": ["executive"], "sites": ["*"] }
+  ],
+
+  "base_units": [
+    { "code": "g", "name_th": "กรัม" },
+    { "code": "ml", "name_th": "มิลลิลิตร" },
+    { "code": "pc", "name_th": "ชิ้น/ฟอง/ลูก" }
+  ],
+
+  "items": [
+    { "code": "PORK-MINCED", "name_th": "หมูสับ", "category": "เนื้อสัตว์", "base_unit": "g", "lot_policy": "FEFO", "storage": "cold", "shelf_life_days": 3, "reorder_point": { "central": 20000, "branch": 2000 }, "units": [{ "unit": "kg", "to_base": 1000 }] },
+    { "code": "CHICKEN-BREAST", "name_th": "อกไก่", "category": "เนื้อสัตว์", "base_unit": "g", "lot_policy": "FEFO", "storage": "cold", "shelf_life_days": 3, "reorder_point": { "central": 10000, "branch": 1500 }, "units": [{ "unit": "kg", "to_base": 1000 }] },
+    { "code": "SHRIMP", "name_th": "กุ้งขาว", "category": "อาหารทะเล", "base_unit": "g", "lot_policy": "FEFO", "storage": "frozen", "shelf_life_days": 90, "reorder_point": { "central": 8000, "branch": 1500 }, "units": [{ "unit": "kg", "to_base": 1000 }, { "unit": "กล่อง 2 กก.", "to_base": 2000 }] },
+    { "code": "SQUID", "name_th": "ปลาหมึก", "category": "อาหารทะเล", "base_unit": "g", "lot_policy": "FEFO", "storage": "frozen", "shelf_life_days": 90, "reorder_point": { "central": 4000, "branch": 800 }, "units": [{ "unit": "kg", "to_base": 1000 }, { "unit": "กล่อง 2 กก.", "to_base": 2000 }] },
+    { "code": "EGG", "name_th": "ไข่ไก่", "category": "ไข่และนม", "base_unit": "pc", "lot_policy": "FEFO", "storage": "cold", "shelf_life_days": 21, "reorder_point": { "central": 300, "branch": 60 }, "units": [{ "unit": "แผง", "to_base": 30 }] },
+    { "code": "JASMINE-RICE", "name_th": "ข้าวหอมมะลิ (ข้าวสาร)", "category": "ข้าวและเส้น", "base_unit": "g", "lot_policy": "FIFO", "storage": "dry", "shelf_life_days": 365, "reorder_point": { "central": 60000, "branch": 10000 }, "units": [{ "unit": "kg", "to_base": 1000 }, { "unit": "กระสอบ 15 กก.", "to_base": 15000 }] },
+    { "code": "RICE-NOODLE", "name_th": "เส้นจันท์", "category": "ข้าวและเส้น", "base_unit": "g", "lot_policy": "FIFO", "storage": "dry", "shelf_life_days": 180, "reorder_point": { "central": 10000, "branch": 2000 }, "units": [{ "unit": "kg", "to_base": 1000 }, { "unit": "แพ็ก 5 กก.", "to_base": 5000 }] },
+    { "code": "HOLY-BASIL", "name_th": "ใบกะเพรา", "category": "ผักและสมุนไพร", "base_unit": "g", "lot_policy": "FEFO", "storage": "cold", "shelf_life_days": 3, "reorder_point": { "central": 2000, "branch": 300 }, "units": [{ "unit": "kg", "to_base": 1000 }] },
+    { "code": "GARLIC", "name_th": "กระเทียม", "category": "ผักและสมุนไพร", "base_unit": "g", "lot_policy": "FIFO", "storage": "dry", "shelf_life_days": 60, "reorder_point": { "central": 3000, "branch": 500 }, "units": [{ "unit": "kg", "to_base": 1000 }] },
+    { "code": "BIRD-CHILI", "name_th": "พริกขี้หนู", "category": "ผักและสมุนไพร", "base_unit": "g", "lot_policy": "FEFO", "storage": "cold", "shelf_life_days": 7, "reorder_point": { "central": 1000, "branch": 200 }, "units": [{ "unit": "kg", "to_base": 1000 }] },
+    { "code": "LEMONGRASS", "name_th": "ตะไคร้", "category": "ผักและสมุนไพร", "base_unit": "g", "lot_policy": "FEFO", "storage": "cold", "shelf_life_days": 10, "reorder_point": { "central": 1500, "branch": 300 }, "units": [{ "unit": "kg", "to_base": 1000 }] },
+    { "code": "GALANGAL", "name_th": "ข่า", "category": "ผักและสมุนไพร", "base_unit": "g", "lot_policy": "FEFO", "storage": "cold", "shelf_life_days": 14, "reorder_point": { "central": 1500, "branch": 300 }, "units": [{ "unit": "kg", "to_base": 1000 }] },
+    { "code": "KAFFIR-LIME-LEAF", "name_th": "ใบมะกรูด", "category": "ผักและสมุนไพร", "base_unit": "g", "lot_policy": "FEFO", "storage": "cold", "shelf_life_days": 10, "reorder_point": { "central": 300, "branch": 60 }, "units": [{ "unit": "kg", "to_base": 1000 }] },
+    { "code": "LIME", "name_th": "มะนาว", "category": "ผักและสมุนไพร", "base_unit": "pc", "lot_policy": "FEFO", "storage": "cold", "shelf_life_days": 14, "reorder_point": { "central": 150, "branch": 40 }, "units": [{ "unit": "ถุง 100 ลูก", "to_base": 100 }] },
+    { "code": "STRAW-MUSHROOM", "name_th": "เห็ดฟาง", "category": "ผักและสมุนไพร", "base_unit": "g", "lot_policy": "FEFO", "storage": "cold", "shelf_life_days": 3, "reorder_point": { "central": 1500, "branch": 300 }, "units": [{ "unit": "kg", "to_base": 1000 }] },
+    { "code": "BEAN-SPROUT", "name_th": "ถั่วงอก", "category": "ผักและสมุนไพร", "base_unit": "g", "lot_policy": "FEFO", "storage": "cold", "shelf_life_days": 2, "reorder_point": { "central": 1500, "branch": 300 }, "units": [{ "unit": "kg", "to_base": 1000 }] },
+    { "code": "CHIVES", "name_th": "กุยช่าย", "category": "ผักและสมุนไพร", "base_unit": "g", "lot_policy": "FEFO", "storage": "cold", "shelf_life_days": 4, "reorder_point": { "central": 800, "branch": 150 }, "units": [{ "unit": "kg", "to_base": 1000 }] },
+    { "code": "TOFU", "name_th": "เต้าหู้แข็ง", "category": "ไข่และนม", "base_unit": "g", "lot_policy": "FEFO", "storage": "cold", "shelf_life_days": 7, "reorder_point": { "central": 2000, "branch": 400 }, "units": [{ "unit": "แพ็ก 500 ก.", "to_base": 500 }] },
+    { "code": "FISH-SAUCE", "name_th": "น้ำปลา", "category": "เครื่องปรุง", "base_unit": "ml", "lot_policy": "FIFO", "storage": "dry", "shelf_life_days": 540, "reorder_point": { "central": 16800, "branch": 1400 }, "units": [{ "unit": "ขวด 700 มล.", "to_base": 700 }, { "unit": "ลัง 12 ขวด", "to_base": 8400 }] },
+    { "code": "OYSTER-SAUCE", "name_th": "ซอสหอยนางรม", "category": "เครื่องปรุง", "base_unit": "ml", "lot_policy": "FIFO", "storage": "dry", "shelf_life_days": 365, "reorder_point": { "central": 7200, "branch": 1200 }, "units": [{ "unit": "ขวด 600 มล.", "to_base": 600 }, { "unit": "ลัง 12 ขวด", "to_base": 7200 }] },
+    { "code": "PALM-SUGAR", "name_th": "น้ำตาลปี๊บ", "category": "เครื่องปรุง", "base_unit": "g", "lot_policy": "FIFO", "storage": "dry", "shelf_life_days": 365, "reorder_point": { "central": 4000, "branch": 800 }, "units": [{ "unit": "ถุง 1 กก.", "to_base": 1000 }] },
+    { "code": "TAMARIND", "name_th": "น้ำมะขามเปียก", "category": "เครื่องปรุง", "base_unit": "ml", "lot_policy": "FEFO", "storage": "cold", "shelf_life_days": 30, "reorder_point": { "central": 2000, "branch": 500 }, "units": [{ "unit": "ขวด 1 ลิตร", "to_base": 1000 }] },
+    { "code": "NAM-PRIK-PAO", "name_th": "น้ำพริกเผา", "category": "เครื่องปรุง", "base_unit": "g", "lot_policy": "FIFO", "storage": "dry", "shelf_life_days": 365, "reorder_point": { "central": 1800, "branch": 450 }, "units": [{ "unit": "กระปุก 900 ก.", "to_base": 900 }] },
+    { "code": "COCONUT-MILK", "name_th": "กะทิกล่อง UHT", "category": "เครื่องปรุง", "base_unit": "ml", "lot_policy": "FEFO", "storage": "dry", "shelf_life_days": 180, "reorder_point": { "central": 12000, "branch": 2000 }, "units": [{ "unit": "กล่อง 1 ลิตร", "to_base": 1000 }, { "unit": "ลัง 12 กล่อง", "to_base": 12000 }] },
+    { "code": "VEG-OIL", "name_th": "น้ำมันพืช", "category": "เครื่องปรุง", "base_unit": "ml", "lot_policy": "FIFO", "storage": "dry", "shelf_life_days": 540, "reorder_point": { "central": 18000, "branch": 3000 }, "units": [{ "unit": "ขวด 1 ลิตร", "to_base": 1000 }, { "unit": "แกลลอน 18 ลิตร", "to_base": 18000 }] },
+    { "code": "PEANUT", "name_th": "ถั่วลิสงคั่ว", "category": "ของแห้ง", "base_unit": "g", "lot_policy": "FIFO", "storage": "dry", "shelf_life_days": 120, "reorder_point": { "central": 2000, "branch": 300 }, "units": [{ "unit": "kg", "to_base": 1000 }] }
+  ],
+
+  "suppliers": [
+    { "code": "SUP-MEAT", "name_th": "บริษัท เนื้อดีฟาร์ม จำกัด", "contact": "sales@nuadee.test", "lead_time_days": 1 },
+    { "code": "SUP-SEAFOOD", "name_th": "ห้างหุ้นส่วน ทะเลสดมหาชัย", "contact": "order@talaysod.test", "lead_time_days": 2 },
+    { "code": "SUP-VEG", "name_th": "สวนผักปากคลอง", "contact": "line: @pakklong-veg", "lead_time_days": 1 },
+    { "code": "SUP-DRY", "name_th": "บริษัท สยามโกรเซอรี่ซัพพลาย จำกัด", "contact": "b2b@siamgrocery.test", "lead_time_days": 3 }
+  ],
+
+  "supplier_prices": [
+    { "supplier": "SUP-MEAT", "item": "PORK-MINCED", "purchase_unit": "kg", "price_thb": 145, "min_order_qty": 5 },
+    { "supplier": "SUP-MEAT", "item": "CHICKEN-BREAST", "purchase_unit": "kg", "price_thb": 95, "min_order_qty": 5 },
+    { "supplier": "SUP-SEAFOOD", "item": "SHRIMP", "purchase_unit": "กล่อง 2 กก.", "price_thb": 640, "min_order_qty": 2 },
+    { "supplier": "SUP-SEAFOOD", "item": "SQUID", "purchase_unit": "กล่อง 2 กก.", "price_thb": 420, "min_order_qty": 2 },
+    { "supplier": "SUP-VEG", "item": "HOLY-BASIL", "purchase_unit": "kg", "price_thb": 120, "min_order_qty": 1 },
+    { "supplier": "SUP-VEG", "item": "GARLIC", "purchase_unit": "kg", "price_thb": 90, "min_order_qty": 1 },
+    { "supplier": "SUP-VEG", "item": "BIRD-CHILI", "purchase_unit": "kg", "price_thb": 160, "min_order_qty": 1 },
+    { "supplier": "SUP-VEG", "item": "LEMONGRASS", "purchase_unit": "kg", "price_thb": 40, "min_order_qty": 1 },
+    { "supplier": "SUP-VEG", "item": "GALANGAL", "purchase_unit": "kg", "price_thb": 60, "min_order_qty": 1 },
+    { "supplier": "SUP-VEG", "item": "KAFFIR-LIME-LEAF", "purchase_unit": "kg", "price_thb": 150, "min_order_qty": 1 },
+    { "supplier": "SUP-VEG", "item": "LIME", "purchase_unit": "ถุง 100 ลูก", "price_thb": 250, "min_order_qty": 1 },
+    { "supplier": "SUP-VEG", "item": "STRAW-MUSHROOM", "purchase_unit": "kg", "price_thb": 120, "min_order_qty": 1 },
+    { "supplier": "SUP-VEG", "item": "BEAN-SPROUT", "purchase_unit": "kg", "price_thb": 30, "min_order_qty": 1 },
+    { "supplier": "SUP-VEG", "item": "CHIVES", "purchase_unit": "kg", "price_thb": 80, "min_order_qty": 1 },
+    { "supplier": "SUP-VEG", "item": "TOFU", "purchase_unit": "แพ็ก 500 ก.", "price_thb": 25, "min_order_qty": 4 },
+    { "supplier": "SUP-DRY", "item": "EGG", "purchase_unit": "แผง", "price_thb": 130, "min_order_qty": 5 },
+    { "supplier": "SUP-DRY", "item": "JASMINE-RICE", "purchase_unit": "กระสอบ 15 กก.", "price_thb": 675, "min_order_qty": 2 },
+    { "supplier": "SUP-DRY", "item": "RICE-NOODLE", "purchase_unit": "แพ็ก 5 กก.", "price_thb": 325, "min_order_qty": 1 },
+    { "supplier": "SUP-DRY", "item": "FISH-SAUCE", "purchase_unit": "ลัง 12 ขวด", "price_thb": 420, "min_order_qty": 1 },
+    { "supplier": "SUP-DRY", "item": "OYSTER-SAUCE", "purchase_unit": "ลัง 12 ขวด", "price_thb": 540, "min_order_qty": 1 },
+    { "supplier": "SUP-DRY", "item": "PALM-SUGAR", "purchase_unit": "ถุง 1 กก.", "price_thb": 65, "min_order_qty": 5 },
+    { "supplier": "SUP-DRY", "item": "TAMARIND", "purchase_unit": "ขวด 1 ลิตร", "price_thb": 55, "min_order_qty": 2 },
+    { "supplier": "SUP-DRY", "item": "NAM-PRIK-PAO", "purchase_unit": "กระปุก 900 ก.", "price_thb": 150, "min_order_qty": 2 },
+    { "supplier": "SUP-DRY", "item": "COCONUT-MILK", "purchase_unit": "ลัง 12 กล่อง", "price_thb": 720, "min_order_qty": 1 },
+    { "supplier": "SUP-DRY", "item": "VEG-OIL", "purchase_unit": "แกลลอน 18 ลิตร", "price_thb": 890, "min_order_qty": 1 },
+    { "supplier": "SUP-DRY", "item": "PEANUT", "purchase_unit": "kg", "price_thb": 110, "min_order_qty": 2 }
+  ]
+}

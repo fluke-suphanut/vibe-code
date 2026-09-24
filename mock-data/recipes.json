@@ -1,0 +1,170 @@
+{
+  "_note": "ปริมาณทั้งหมดเป็นหน่วยฐานของวัตถุดิบ (g / ml / pc) ต่อ 1 จาน; ข้าวคิดเป็นข้าวสารดิบ. effective_from เป็น UTC",
+
+  "menus": [
+    { "pos_menu_code": "M001", "name_th": "ผัดกะเพราหมูสับราดข้าว", "price_thb": 79, "recipe": "R-KAPRAO" },
+    { "pos_menu_code": "M002", "name_th": "ผัดไทยกุ้งสด", "price_thb": 119, "recipe": "R-PADTHAI" },
+    { "pos_menu_code": "M003", "name_th": "ต้มยำกุ้งน้ำข้น", "price_thb": 159, "recipe": "R-TOMYUM" },
+    { "pos_menu_code": "M004", "name_th": "ต้มข่าไก่", "price_thb": 139, "recipe": "R-TOMKHA" },
+    { "pos_menu_code": "M005", "name_th": "ข้าวผัดกุ้ง", "price_thb": 99, "recipe": "R-FRIEDRICE" },
+    { "pos_menu_code": "M006", "name_th": "ข้าวสวย", "price_thb": 15, "recipe": "R-RICE" },
+    { "pos_menu_code": "M007", "name_th": "ไข่เจียว", "price_thb": 35, "recipe": "R-OMELETTE" },
+    { "pos_menu_code": "M999", "name_th": "เมนูพิเศษประจำวัน", "price_thb": 149, "recipe": null, "intentionally_unmapped": true, "note": "ไม่มีสูตร: ใช้ทดสอบ exception queue" }
+  ],
+
+  "recipes": [
+    {
+      "code": "R-KAPRAO",
+      "name_th": "ผัดกะเพราหมูสับราดข้าว",
+      "versions": [
+        {
+          "version": 1,
+          "effective_from": "2026-01-01T00:00:00Z",
+          "ingredients": [
+            { "item": "PORK-MINCED", "qty": 150 },
+            { "item": "HOLY-BASIL", "qty": 10 },
+            { "item": "GARLIC", "qty": 8 },
+            { "item": "BIRD-CHILI", "qty": 5 },
+            { "item": "OYSTER-SAUCE", "qty": 10 },
+            { "item": "FISH-SAUCE", "qty": 8 },
+            { "item": "PALM-SUGAR", "qty": 5 },
+            { "item": "VEG-OIL", "qty": 15 },
+            { "item": "JASMINE-RICE", "qty": 90 }
+          ]
+        },
+        {
+          "version": 2,
+          "effective_from": "2026-09-23T17:00:00Z",
+          "change_reason": "เพิ่มหมูและกะเพราตามมาตรฐานใหม่ เริ่ม 24 ก.ย. 2569 เวลา 00:00 น. (ไทย)",
+          "ingredients": [
+            { "item": "PORK-MINCED", "qty": 160 },
+            { "item": "HOLY-BASIL", "qty": 15 },
+            { "item": "GARLIC", "qty": 8 },
+            { "item": "BIRD-CHILI", "qty": 5 },
+            { "item": "OYSTER-SAUCE", "qty": 10 },
+            { "item": "FISH-SAUCE", "qty": 8 },
+            { "item": "PALM-SUGAR", "qty": 5 },
+            { "item": "VEG-OIL", "qty": 15 },
+            { "item": "JASMINE-RICE", "qty": 90 }
+          ]
+        }
+      ],
+      "options": [
+        { "pos_option_code": "OPT-EGG", "name_th": "ไข่ดาว", "price_thb": 10, "adjustments": [{ "type": "add", "item": "EGG", "qty": 1 }, { "type": "add", "item": "VEG-OIL", "qty": 20 }] },
+        { "pos_option_code": "OPT-EXTRA", "name_th": "พิเศษ", "price_thb": 15, "adjustments": [{ "type": "add", "item": "PORK-MINCED", "qty": 50 }] },
+        { "pos_option_code": "OPT-CHICKEN", "name_th": "เปลี่ยนเป็นไก่", "price_thb": 0, "adjustments": [{ "type": "replace", "from": "PORK-MINCED", "to": "CHICKEN-BREAST" }] }
+      ]
+    },
+    {
+      "code": "R-PADTHAI",
+      "name_th": "ผัดไทยกุ้งสด",
+      "versions": [
+        {
+          "version": 1,
+          "effective_from": "2026-01-01T00:00:00Z",
+          "ingredients": [
+            { "item": "RICE-NOODLE", "qty": 100 },
+            { "item": "SHRIMP", "qty": 80 },
+            { "item": "EGG", "qty": 1 },
+            { "item": "TOFU", "qty": 30 },
+            { "item": "BEAN-SPROUT", "qty": 40 },
+            { "item": "CHIVES", "qty": 15 },
+            { "item": "TAMARIND", "qty": 30 },
+            { "item": "PALM-SUGAR", "qty": 20 },
+            { "item": "FISH-SAUCE", "qty": 10 },
+            { "item": "PEANUT", "qty": 10 },
+            { "item": "VEG-OIL", "qty": 20 },
+            { "item": "LIME", "qty": 0.5 }
+          ]
+        }
+      ],
+      "options": [
+        { "pos_option_code": "OPT-NO-PEANUT", "name_th": "ไม่ใส่ถั่ว", "price_thb": 0, "adjustments": [{ "type": "remove", "item": "PEANUT" }] }
+      ]
+    },
+    {
+      "code": "R-TOMYUM",
+      "name_th": "ต้มยำกุ้งน้ำข้น",
+      "versions": [
+        {
+          "version": 1,
+          "effective_from": "2026-01-01T00:00:00Z",
+          "ingredients": [
+            { "item": "SHRIMP", "qty": 120 },
+            { "item": "STRAW-MUSHROOM", "qty": 50 },
+            { "item": "LEMONGRASS", "qty": 15 },
+            { "item": "GALANGAL", "qty": 10 },
+            { "item": "KAFFIR-LIME-LEAF", "qty": 3 },
+            { "item": "BIRD-CHILI", "qty": 5 },
+            { "item": "LIME", "qty": 1 },
+            { "item": "FISH-SAUCE", "qty": 15 },
+            { "item": "NAM-PRIK-PAO", "qty": 15 },
+            { "item": "COCONUT-MILK", "qty": 50 }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "code": "R-TOMKHA",
+      "name_th": "ต้มข่าไก่",
+      "versions": [
+        {
+          "version": 1,
+          "effective_from": "2026-01-01T00:00:00Z",
+          "ingredients": [
+            { "item": "CHICKEN-BREAST", "qty": 120 },
+            { "item": "COCONUT-MILK", "qty": 200 },
+            { "item": "GALANGAL", "qty": 20 },
+            { "item": "LEMONGRASS", "qty": 10 },
+            { "item": "KAFFIR-LIME-LEAF", "qty": 3 },
+            { "item": "STRAW-MUSHROOM", "qty": 40 },
+            { "item": "FISH-SAUCE", "qty": 15 },
+            { "item": "LIME", "qty": 0.5 },
+            { "item": "BIRD-CHILI", "qty": 3 }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "code": "R-FRIEDRICE",
+      "name_th": "ข้าวผัดกุ้ง",
+      "versions": [
+        {
+          "version": 1,
+          "effective_from": "2026-01-01T00:00:00Z",
+          "ingredients": [
+            { "item": "JASMINE-RICE", "qty": 110 },
+            { "item": "SHRIMP", "qty": 70 },
+            { "item": "EGG", "qty": 1 },
+            { "item": "GARLIC", "qty": 5 },
+            { "item": "VEG-OIL", "qty": 20 },
+            { "item": "FISH-SAUCE", "qty": 8 },
+            { "item": "OYSTER-SAUCE", "qty": 5 },
+            { "item": "LIME", "qty": 0.25 }
+          ]
+        }
+      ],
+      "options": [
+        { "pos_option_code": "OPT-EGG", "name_th": "ไข่ดาว", "price_thb": 10, "adjustments": [{ "type": "add", "item": "EGG", "qty": 1 }, { "type": "add", "item": "VEG-OIL", "qty": 20 }] }
+      ]
+    },
+    {
+      "code": "R-RICE",
+      "name_th": "ข้าวสวย",
+      "versions": [
+        { "version": 1, "effective_from": "2026-01-01T00:00:00Z", "ingredients": [{ "item": "JASMINE-RICE", "qty": 90 }] }
+      ],
+      "options": []
+    },
+    {
+      "code": "R-OMELETTE",
+      "name_th": "ไข่เจียว",
+      "versions": [
+        { "version": 1, "effective_from": "2026-01-01T00:00:00Z", "ingredients": [{ "item": "EGG", "qty": 2 }, { "item": "VEG-OIL", "qty": 40 }, { "item": "FISH-SAUCE", "qty": 5 }] }
+      ],
+      "options": []
+    }
+  ]
+}

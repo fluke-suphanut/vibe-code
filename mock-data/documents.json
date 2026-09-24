@@ -1,0 +1,69 @@
+{
+  "_note": "เอกสารในสถานะที่ยังไม่กระทบสต็อก จึง seed ตรงได้. เอกสารที่กระทบสต็อก (รับของ ส่ง/รับโอน ของเสีย ตรวจนับ) สร้างผ่าน command จริงใน scenarios.json เท่านั้น",
+
+  "purchase_orders": [
+    {
+      "code": "PO-2609-001", "supplier": "SUP-MEAT", "site": "CW", "status": "approved",
+      "created_by": "U-PURCH", "created_at": "2026-09-22T02:00:00Z",
+      "approved_by": "U-APPROVER", "approved_at": "2026-09-22T04:00:00Z",
+      "reason": "เติมหมูสับรอบสัปดาห์ ยอดขายกะเพราเพิ่มขึ้น",
+      "expected_on": "2026-09-24",
+      "lines": [{ "item": "PORK-MINCED", "qty": 100, "purchase_unit": "kg", "unit_price_thb": 145 }]
+    },
+    {
+      "code": "PO-2609-002", "supplier": "SUP-DRY", "site": "CW", "status": "pending_approval",
+      "created_by": "U-DUAL", "created_at": "2026-09-23T03:00:00Z",
+      "reason": "กะทิและไข่ต่ำกว่าจุดสั่งซื้อที่คลังกลาง",
+      "lines": [
+        { "item": "COCONUT-MILK", "qty": 2, "purchase_unit": "ลัง 12 กล่อง", "unit_price_thb": 720 },
+        { "item": "EGG", "qty": 10, "purchase_unit": "แผง", "unit_price_thb": 130 }
+      ]
+    },
+    {
+      "code": "PO-2609-003", "supplier": "SUP-VEG", "site": "CW", "status": "draft",
+      "created_by": "U-PURCH", "created_at": "2026-09-23T08:00:00Z",
+      "reason": "สมุนไพรสำหรับสุดสัปดาห์",
+      "lines": [
+        { "item": "HOLY-BASIL", "qty": 5, "purchase_unit": "kg", "unit_price_thb": 120 },
+        { "item": "BIRD-CHILI", "qty": 2, "purchase_unit": "kg", "unit_price_thb": 160 }
+      ]
+    },
+    {
+      "code": "PO-2609-004", "supplier": "SUP-SEAFOOD", "site": "CW", "status": "pending_approval",
+      "created_by": "U-PURCH", "created_at": "2026-09-23T09:00:00Z",
+      "reason": "กุ้งสำหรับโปรโมชันต้มยำ",
+      "lines": [{ "item": "SHRIMP", "qty": 5, "purchase_unit": "กล่อง 2 กก.", "unit_price_thb": 640 }]
+    },
+    {
+      "code": "PO-2609-005", "supplier": "SUP-VEG", "site": "CW", "status": "rejected",
+      "created_by": "U-PURCH", "created_at": "2026-09-21T02:00:00Z",
+      "rejected_by": "U-APPROVER", "rejected_at": "2026-09-21T05:00:00Z",
+      "rejection_reason": "ราคาเห็ดฟางสูงกว่าราคาที่ตกลงไว้",
+      "reason": "เห็ดฟางสำหรับต้มยำ",
+      "lines": [{ "item": "STRAW-MUSHROOM", "qty": 10, "purchase_unit": "kg", "unit_price_thb": 150 }]
+    }
+  ],
+
+  "replenishment_requests": [
+    {
+      "code": "RQ-2609-001", "site": "BR-ARI", "status": "submitted",
+      "requested_by": "U-MGR-ARI", "requested_at": "2026-09-23T10:00:00Z",
+      "lines": [
+        { "item": "PORK-MINCED", "qty": 3000 },
+        { "item": "HOLY-BASIL", "qty": 500 },
+        { "item": "BEAN-SPROUT", "qty": 1000 }
+      ]
+    },
+    {
+      "code": "RQ-2609-002", "site": "BR-SIAM", "status": "approved",
+      "requested_by": "U-MGR-SIAM", "requested_at": "2026-09-23T10:30:00Z",
+      "approved_by": "U-WH", "approved_at": "2026-09-23T11:00:00Z",
+      "lines": [
+        { "item": "PORK-MINCED", "qty": 10000 },
+        { "item": "COCONUT-MILK", "qty": 5000 },
+        { "item": "JASMINE-RICE", "qty": 50000 },
+        { "item": "HOLY-BASIL", "qty": 1000 }
+      ]
+    }
+  ]
+}

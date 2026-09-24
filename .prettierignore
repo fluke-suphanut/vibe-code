@@ -1,0 +1,4 @@
+# hand-formatted fixtures (one row per line) and vendored skills
+mock-data/*.json
+.claude/skills/supabase/
+.claude/skills/supabase-postgres-best-practices/

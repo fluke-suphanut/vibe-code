@@ -1,0 +1,176 @@
+{
+  "_note": "แต่ละสถานการณ์เริ่มจาก baseline (master + recipes + opening-stock + documents) ที่ reset ใหม่ เว้นแต่ระบุ after. steps เรียก command จริงของระบบตามลำดับ; expect คือ oracle สำหรับเทสต์. ปริมาณเป็นหน่วยฐาน",
+  "now": "2026-09-24T03:00:00Z",
+  "near_expiry_days": 2,
+
+  "scenarios": [
+    {
+      "id": "S01", "title": "อนุมัติ PO และห้ามอนุมัติของตัวเอง", "spec": ["§3", "§8.1", "§8.8"], "ticket": "05",
+      "steps": [
+        { "actor": "U-DUAL", "command": "approve_po", "input": { "po": "PO-2609-002" }, "expect": { "error": "self_approval_forbidden" } },
+        { "actor": "U-STAFF-SIAM", "command": "approve_po", "input": { "po": "PO-2609-004" }, "expect": { "error": "forbidden" } },
+        { "actor": "U-APPROVER", "command": "approve_po", "input": { "po": "PO-2609-002" }, "expect": { "po_status": "approved" } },
+        { "actor": "U-PURCH", "command": "send_po", "input": { "po": "PO-2609-003" }, "expect": { "error": "po_not_approved" } }
+      ]
+    },
+    {
+      "id": "S02", "title": "รับของบางส่วนและรับซ้ำไม่เพิ่มยอด", "spec": ["§8.2"], "ticket": "07",
+      "steps": [
+        {
+          "actor": "U-WH", "command": "receive_goods",
+          "input": { "po": "PO-2609-001", "idempotency_key": "GR-2609-001", "location": "CW-COLD", "lines": [{ "item": "PORK-MINCED", "qty_received": 70, "qty_rejected": 0, "purchase_unit": "kg", "unit_price_thb": 146, "lot_code": "PO001-PORK-1", "expires_on": "2026-09-27" }] },
+          "expect": { "available": { "CW": { "PORK-MINCED": 105000 } }, "po_status": "partially_received", "outstanding": { "PORK-MINCED": 30000 }, "lot_unit_cost_thb": { "PO001-PORK-1": 0.146 } }
+        },
+        {
+          "actor": "U-WH", "command": "receive_goods", "replay_of_previous": true,
+          "expect": { "available": { "CW": { "PORK-MINCED": 105000 } }, "result": "duplicate" }
+        }
+      ]
+    },
+    {
+      "id": "S03", "title": "โอนคลังกลาง→สาขา: ตัดล็อตตามกติกา, ส่ง 10 กก. รับ 9 กก.", "spec": ["§4.5", "§8.3", "§11.1"], "ticket": "08",
+      "steps": [
+        {
+          "actor": "U-WH", "command": "ship_transfer", "input": { "request": "RQ-2609-002", "idempotency_key": "TR-2609-001-SHIP" },
+          "expect": {
+            "lot_picks": {
+              "PORK-MINCED": [{ "lot": "CW-PORK-A", "qty": 10000 }],
+              "COCONUT-MILK": [{ "lot": "CW-COCONUT-B", "qty": 5000, "why": "FEFO: หมดอายุก่อนแม้รับทีหลัง" }],
+              "JASMINE-RICE": [{ "lot": "CW-RICE-A", "qty": 45000 }, { "lot": "CW-RICE-B", "qty": 5000, "why": "FIFO: ล็อตเก่าก่อน" }],
+              "HOLY-BASIL": [{ "lot": "CW-BASIL-B", "qty": 1000, "why": "CW-BASIL-A หมดอายุแล้ว ห้ามจัดส่ง" }]
+            },
+            "available": { "CW": { "PORK-MINCED": 25000 }, "BR-SIAM": { "PORK-MINCED": 3000 } },
+            "in_transit": { "PORK-MINCED": 10000 }
+          }
+        },
+        {
+          "actor": "U-MGR-SIAM", "command": "receive_transfer",
+          "input": { "transfer": "TR-2609-001", "idempotency_key": "TR-2609-001-RECV", "lines": [{ "item": "PORK-MINCED", "qty_received": 9000, "note": "ถุงรั่ว 1 ถุง" }, { "item": "COCONUT-MILK", "qty_received": 5000 }, { "item": "JASMINE-RICE", "qty_received": 50000 }, { "item": "HOLY-BASIL", "qty_received": 1000 }] },
+          "expect": { "available": { "BR-SIAM": { "PORK-MINCED": 12000 } }, "in_transit": { "PORK-MINCED": 0 }, "discrepancy": { "PORK-MINCED": 1000, "status": "under_investigation" } }
+        }
+      ]
+    },
+    {
+      "id": "S04", "title": "POS ขาย 2 จาน ตัด 300 ก. และ event ซ้ำไม่หักซ้ำ", "spec": ["§7", "§8.4"], "ticket": "09",
+      "steps": [
+        {
+          "actor": "POS-DEMO", "command": "ingest_pos_event", "input": { "event": "E-1001" },
+          "expect": {
+            "deducted": { "site": "BR-SIAM", "items": { "PORK-MINCED": 300, "HOLY-BASIL": 20, "GARLIC": 16, "BIRD-CHILI": 10, "OYSTER-SAUCE": 20, "FISH-SAUCE": 16, "PALM-SUGAR": 10, "VEG-OIL": 30, "JASMINE-RICE": 180 } },
+            "lot_picks": { "PORK-MINCED": [{ "lot": "SIAM-PORK-A", "qty": 300, "why": "FEFO: หมดอายุวันนี้" }] },
+            "available": { "BR-SIAM": { "PORK-MINCED": 2700 } }
+          }
+        },
+        { "actor": "POS-DEMO", "command": "ingest_pos_event", "input": { "event": "E-1001" }, "expect": { "result": "duplicate", "available": { "BR-SIAM": { "PORK-MINCED": 2700 } } } }
+      ]
+    },
+    {
+      "id": "S05", "title": "ยอดขายสาขาหนึ่งไม่กระทบสาขาอื่น", "spec": ["§8.5"], "ticket": "09",
+      "steps": [
+        {
+          "actor": "POS-DEMO", "command": "ingest_pos_event", "input": { "event": "E-1003" },
+          "expect": {
+            "deducted": { "site": "BR-ARI", "items": { "PORK-MINCED": 450, "HOLY-BASIL": 30, "GARLIC": 24, "BIRD-CHILI": 15, "OYSTER-SAUCE": 30, "FISH-SAUCE": 24, "PALM-SUGAR": 15, "VEG-OIL": 45, "JASMINE-RICE": 270 } },
+            "available": { "BR-ARI": { "PORK-MINCED": 2050 }, "BR-SIAM": { "PORK-MINCED": 3000 }, "CW": { "PORK-MINCED": 35000 } }
+          }
+        }
+      ]
+    },
+    {
+      "id": "S06", "title": "บันทึกของเสีย 2 กก. จากล็อต", "spec": ["§4.7", "§8.6"], "ticket": "10",
+      "steps": [
+        {
+          "actor": "U-MGR-ARI", "command": "record_waste",
+          "input": { "lot": "ARI-SPROUT-A", "qty": 2000, "waste_type": "expired", "reason": "ถั่วงอกหมดอายุ ส่งกลิ่น", "idempotency_key": "W-2609-001" },
+          "expect": { "lot_qty": { "ARI-SPROUT-A": 500 }, "waste_value_thb": 60 }
+        }
+      ]
+    },
+    {
+      "id": "S07", "title": "แจ้งเตือนใกล้หมดอายุ / หมดอายุ / ต่ำกว่าจุดสั่งซื้อ", "spec": ["§5", "§8.7"], "ticket": "14",
+      "_rule": "expired = expires_on < วันนี้ (Asia/Bangkok); near_expiry = วันนี้ ≤ expires_on ≤ วันนี้ + near_expiry_days; ต่ำกว่าจุดสั่งซื้อ = ยอดพร้อมใช้ < reorder_point เฉพาะวัตถุดิบที่ site นั้นมีล็อตตั้งต้น",
+      "steps": [
+        {
+          "actor": "U-EXEC", "command": "read_dashboard", "input": {},
+          "expect": {
+            "expired_includes": ["CW-BASIL-A", "CW-MUSHROOM-A", "CW-SPROUT-A", "CW-CHIVES-A", "ARI-SPROUT-A"],
+            "near_expiry_includes": ["SIAM-PORK-A", "SIAM-SPROUT-A", "CW-PORK-A", "CW-CHILI-A"],
+            "below_reorder_includes": [{ "site": "BR-THONGLOR", "item": "PORK-MINCED", "available": 300, "reorder_point": 2000 }, { "site": "BR-THONGLOR", "item": "SHRIMP", "available": 200, "reorder_point": 1500 }],
+            "pending_po_includes": ["PO-2609-002", "PO-2609-004"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "S08", "title": "สิทธิ์ข้ามสาขาและการกระทำที่ไม่มีสิทธิ์", "spec": ["§3", "§8.8"], "ticket": "01",
+      "steps": [
+        { "actor": "U-MGR-SIAM", "command": "read_stock", "input": { "site": "BR-ARI" }, "expect": { "rows": 0 } },
+        { "actor": "U-MGR-SIAM", "command": "read_stock", "input": { "site": "BR-SIAM" }, "expect": { "rows_gt": 0 } },
+        { "actor": "U-STAFF-SIAM", "command": "adjust_stock", "input": { "lot": "SIAM-PORK-A", "qty": -100, "reason": "ทดสอบ" }, "expect": { "error": "forbidden" } },
+        { "actor": "U-EXEC", "command": "read_stock", "input": { "site": "BR-ARI" }, "expect": { "rows_gt": 0 } },
+        { "actor": "U-EXEC", "command": "record_waste", "input": { "lot": "ARI-PORK-A", "qty": 100, "waste_type": "damaged", "reason": "ทดสอบ" }, "expect": { "error": "forbidden" } }
+      ]
+    },
+    {
+      "id": "S09", "title": "เมนูไม่มีสูตรเข้า exception queue แล้ว retry ได้ครั้งเดียว", "spec": ["§7"], "ticket": "12",
+      "steps": [
+        { "actor": "POS-DEMO", "command": "ingest_pos_event", "input": { "event": "E-1004" }, "expect": { "exception": { "reason": "no_recipe", "status": "open" }, "deducted": { "site": "BR-SIAM", "items": {} } } },
+        { "actor": "U-ADMIN", "command": "map_menu", "input": { "pos_menu_code": "M999", "recipe": "R-OMELETTE" } },
+        { "actor": "U-ADMIN", "command": "retry_exception", "input": { "event": "E-1004", "line": "L1" }, "expect": { "exception": { "status": "resolved" }, "available": { "BR-SIAM": { "EGG": 88 } } } },
+        { "actor": "U-ADMIN", "command": "retry_exception", "input": { "event": "E-1004", "line": "L1" }, "expect": { "result": "duplicate", "available": { "BR-SIAM": { "EGG": 88 } } } }
+      ]
+    },
+    {
+      "id": "S10", "title": "event มาช้าใช้สูตรเวอร์ชัน ณ เวลาขาย", "spec": ["§2", "§7"], "ticket": "09",
+      "steps": [
+        { "actor": "POS-DEMO", "command": "ingest_pos_event", "input": { "event": "E-1005" }, "expect": { "recipe_version": { "R-KAPRAO": 1 }, "deducted": { "site": "BR-SIAM", "items": { "PORK-MINCED": 150, "HOLY-BASIL": 10, "GARLIC": 8, "BIRD-CHILI": 5, "OYSTER-SAUCE": 10, "FISH-SAUCE": 8, "PALM-SUGAR": 5, "VEG-OIL": 15, "JASMINE-RICE": 90 } } } },
+        { "actor": "POS-DEMO", "command": "ingest_pos_event", "input": { "event": "E-1006" }, "expect": { "recipe_version": { "R-KAPRAO": 2 }, "deducted": { "site": "BR-SIAM", "items": { "PORK-MINCED": 160, "HOLY-BASIL": 15, "GARLIC": 8, "BIRD-CHILI": 5, "OYSTER-SAUCE": 10, "FISH-SAUCE": 8, "PALM-SUGAR": 5, "VEG-OIL": 15, "JASMINE-RICE": 90 } } } }
+      ]
+    },
+    {
+      "id": "S11", "title": "ตัวเลือกเมนูเปลี่ยนส่วนผสม (ไข่ดาว / เปลี่ยนเป็นไก่ / ไม่ใส่ถั่ว)", "spec": ["§2", "§4.6"], "ticket": "09",
+      "steps": [
+        {
+          "actor": "POS-DEMO", "command": "ingest_pos_event", "input": { "event": "E-1002" },
+          "expect": {
+            "deducted": { "site": "BR-SIAM", "items": { "CHICKEN-BREAST": 150, "HOLY-BASIL": 10, "GARLIC": 8, "BIRD-CHILI": 5, "OYSTER-SAUCE": 10, "FISH-SAUCE": 18, "PALM-SUGAR": 25, "VEG-OIL": 55, "JASMINE-RICE": 90, "EGG": 2, "RICE-NOODLE": 100, "SHRIMP": 80, "TOFU": 30, "BEAN-SPROUT": 40, "CHIVES": 15, "TAMARIND": 30, "LIME": 0.5 } },
+            "not_deducted": ["PORK-MINCED", "PEANUT"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "S12", "title": "สต็อกไม่พอ: ทั้ง line เข้า exception ไม่ลงยอดติดลบ", "spec": ["§7", "§11.5"], "ticket": "12",
+      "steps": [
+        { "actor": "POS-DEMO", "command": "ingest_pos_event", "input": { "event": "E-1007" }, "expect": { "exception": { "reason": "insufficient_stock", "item": "SHRIMP", "required": 360, "available": 200 }, "deducted": { "site": "BR-THONGLOR", "items": {} }, "available": { "BR-THONGLOR": { "SHRIMP": 200 } } } }
+      ]
+    },
+    {
+      "id": "S13", "title": "ยกเลิกรายการ: กลับรายการเข้าล็อตเดิมเฉพาะ line ที่ยกเลิก", "spec": ["§4.6", "§7"], "ticket": "13",
+      "after": ["S11"],
+      "steps": [
+        { "actor": "POS-DEMO", "command": "ingest_pos_event", "input": { "event": "E-1008" }, "expect": { "reversed_line": "E-1002/L2", "available": { "BR-SIAM": { "SHRIMP": 2000, "RICE-NOODLE": 3000, "EGG": 89, "CHICKEN-BREAST": 1850 } } } },
+        { "actor": "POS-DEMO", "command": "ingest_pos_event", "input": { "event": "E-1008" }, "expect": { "result": "duplicate", "available": { "BR-SIAM": { "SHRIMP": 2000 } } } }
+      ]
+    },
+    {
+      "id": "S14", "title": "คืนอาหารที่ทำแล้ว: ยอดพร้อมใช้ไม่เพิ่ม บันทึกเป็นของเสีย", "spec": ["§7"], "ticket": "13",
+      "after": ["S04"],
+      "steps": [
+        { "actor": "POS-DEMO", "command": "ingest_pos_event", "input": { "event": "E-1009" }, "expect": { "available": { "BR-SIAM": { "PORK-MINCED": 2700 } }, "waste": { "waste_type": "customer_return", "items": { "PORK-MINCED": 150 }, "value_thb_includes": { "PORK-MINCED": 21.75 } } } }
+      ]
+    },
+    {
+      "id": "S15", "title": "ตรวจนับรายล็อต: ผลต่างต้องมีเหตุผลและอนุมัติก่อนปรับยอด", "spec": ["§4.7"], "ticket": "11",
+      "steps": [
+        {
+          "actor": "U-MGR-SIAM", "command": "submit_stock_count",
+          "input": { "location": "SIAM-FRIDGE", "idempotency_key": "SC-2609-001", "lines": [{ "lot": "SIAM-PORK-A", "counted": 1100, "reason": "ชั่งขาดตอนรับโอน" }, { "lot": "SIAM-PORK-B", "counted": 1750, "reason": "เศษติดถาด" }, { "lot": "SIAM-EGG-A", "counted": 90 }] },
+          "expect": { "variance": { "SIAM-PORK-A": -100, "SIAM-PORK-B": -50, "SIAM-EGG-A": 0 }, "available": { "BR-SIAM": { "PORK-MINCED": 3000 } }, "count_status": "pending_approval" }
+        },
+        { "actor": "U-MGR-SIAM", "command": "submit_stock_count", "input": { "location": "SIAM-FRIDGE", "lines": [{ "lot": "SIAM-PORK-A", "counted": 1000 }] }, "expect": { "error": "variance_reason_required" } },
+        { "actor": "U-APPROVER", "command": "approve_stock_count", "input": { "count": "SC-2609-001" }, "expect": { "available": { "BR-SIAM": { "PORK-MINCED": 2850 } }, "count_status": "approved" } }
+      ]
+    }
+  ]
+}

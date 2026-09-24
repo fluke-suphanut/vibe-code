@@ -1,0 +1,88 @@
+{
+  "_note": "สัญญาข้อมูล POS ของเราเอง (สมมติฐาน: ยังไม่รู้ยี่ห้อ POS, spec §11 ข้อ 2). เวลาเป็น UTC; business_date เป็นวันขายตามเวลาไทยที่ POS รายงาน",
+
+  "contract": {
+    "transport": "HTTPS POST JSON ต่อ 1 event",
+    "auth": "header X-POS-Signature = hex(HMAC-SHA256(raw body, POS_WEBHOOK_SECRET))",
+    "idempotency_key": "event_id + line_id + event_type",
+    "event_types": {
+      "sale.completed": "ขายสำเร็จ: ตัดสต็อกตามสูตรเวอร์ชัน ณ occurred_at",
+      "sale.cancelled": "ยกเลิกรายการก่อนทำอาหาร: กลับรายการ movement ของ line เดิมเข้าล็อตเดิม",
+      "sale.refunded": "คืนเงินหลังทำอาหาร: ยอดพร้อมใช้ไม่เพิ่ม; refund_disposition = waste (บันทึกเป็นของเสีย) หรือ restock_inspected (คืนเข้าที่ผ่านตรวจ)"
+    },
+    "fields": {
+      "event_id": "string ไม่ซ้ำต่อ POS",
+      "event_type": "sale.completed | sale.cancelled | sale.refunded",
+      "source": "รหัสแหล่ง POS",
+      "branch_code": "รหัส site สาขา",
+      "order_id": "เลขบิล",
+      "original_event_id": "เฉพาะ cancelled/refunded: event ขายต้นทาง",
+      "business_date": "YYYY-MM-DD",
+      "occurred_at": "ISO-8601 UTC",
+      "lines[].line_id": "รหัสรายการในบิล (คงที่ข้าม event ของบิลเดียวกัน)",
+      "lines[].menu_code": "รหัสเมนู POS",
+      "lines[].qty": "จำนวนจาน",
+      "lines[].options": "รหัสตัวเลือก POS",
+      "lines[].unit_price_thb": "ราคาต่อจานก่อนส่วนลด รวมตัวเลือก",
+      "lines[].discount_thb": "ส่วนลดรวมของ line",
+      "lines[].refund_disposition": "เฉพาะ refunded"
+    }
+  },
+
+  "sources": [
+    { "code": "POS-DEMO", "sites": ["BR-SIAM", "BR-ARI", "BR-THONGLOR"], "secret_env": "POS_WEBHOOK_SECRET" }
+  ],
+
+  "events": [
+    {
+      "event_id": "E-1001", "event_type": "sale.completed", "source": "POS-DEMO", "branch_code": "BR-SIAM",
+      "order_id": "SIAM-0001", "business_date": "2026-09-23", "occurred_at": "2026-09-23T05:10:00Z",
+      "lines": [{ "line_id": "L1", "menu_code": "M001", "qty": 2, "options": [], "unit_price_thb": 79, "discount_thb": 0 }]
+    },
+    {
+      "event_id": "E-1002", "event_type": "sale.completed", "source": "POS-DEMO", "branch_code": "BR-SIAM",
+      "order_id": "SIAM-0002", "business_date": "2026-09-23", "occurred_at": "2026-09-23T05:30:00Z",
+      "lines": [
+        { "line_id": "L1", "menu_code": "M001", "qty": 1, "options": ["OPT-EGG", "OPT-CHICKEN"], "unit_price_thb": 89, "discount_thb": 0 },
+        { "line_id": "L2", "menu_code": "M002", "qty": 1, "options": ["OPT-NO-PEANUT"], "unit_price_thb": 119, "discount_thb": 10 }
+      ]
+    },
+    {
+      "event_id": "E-1003", "event_type": "sale.completed", "source": "POS-DEMO", "branch_code": "BR-ARI",
+      "order_id": "ARI-0001", "business_date": "2026-09-23", "occurred_at": "2026-09-23T06:00:00Z",
+      "lines": [{ "line_id": "L1", "menu_code": "M001", "qty": 3, "options": [], "unit_price_thb": 79, "discount_thb": 0 }]
+    },
+    {
+      "event_id": "E-1004", "event_type": "sale.completed", "source": "POS-DEMO", "branch_code": "BR-SIAM",
+      "order_id": "SIAM-0003", "business_date": "2026-09-23", "occurred_at": "2026-09-23T07:00:00Z",
+      "lines": [{ "line_id": "L1", "menu_code": "M999", "qty": 1, "options": [], "unit_price_thb": 149, "discount_thb": 0 }]
+    },
+    {
+      "event_id": "E-1005", "event_type": "sale.completed", "source": "POS-DEMO", "branch_code": "BR-SIAM",
+      "order_id": "SIAM-0004", "business_date": "2026-09-23", "occurred_at": "2026-09-23T16:50:00Z",
+      "received_at": "2026-09-24T01:15:00Z",
+      "_note": "ขาย 23:50 น. ไทย แต่มาถึงหลังสูตร v2 มีผล: ต้องใช้ v1",
+      "lines": [{ "line_id": "L1", "menu_code": "M001", "qty": 1, "options": [], "unit_price_thb": 79, "discount_thb": 0 }]
+    },
+    {
+      "event_id": "E-1006", "event_type": "sale.completed", "source": "POS-DEMO", "branch_code": "BR-SIAM",
+      "order_id": "SIAM-0005", "business_date": "2026-09-24", "occurred_at": "2026-09-24T02:00:00Z",
+      "lines": [{ "line_id": "L1", "menu_code": "M001", "qty": 1, "options": [], "unit_price_thb": 79, "discount_thb": 0 }]
+    },
+    {
+      "event_id": "E-1007", "event_type": "sale.completed", "source": "POS-DEMO", "branch_code": "BR-THONGLOR",
+      "order_id": "THONGLOR-0001", "business_date": "2026-09-24", "occurred_at": "2026-09-24T02:30:00Z",
+      "lines": [{ "line_id": "L1", "menu_code": "M003", "qty": 3, "options": [], "unit_price_thb": 159, "discount_thb": 0 }]
+    },
+    {
+      "event_id": "E-1008", "event_type": "sale.cancelled", "source": "POS-DEMO", "branch_code": "BR-SIAM",
+      "order_id": "SIAM-0002", "original_event_id": "E-1002", "business_date": "2026-09-23", "occurred_at": "2026-09-23T05:35:00Z",
+      "lines": [{ "line_id": "L2", "menu_code": "M002", "qty": 1, "options": ["OPT-NO-PEANUT"], "unit_price_thb": 119, "discount_thb": 10 }]
+    },
+    {
+      "event_id": "E-1009", "event_type": "sale.refunded", "source": "POS-DEMO", "branch_code": "BR-SIAM",
+      "order_id": "SIAM-0001", "original_event_id": "E-1001", "business_date": "2026-09-23", "occurred_at": "2026-09-23T05:40:00Z",
+      "lines": [{ "line_id": "L1", "menu_code": "M001", "qty": 1, "options": [], "unit_price_thb": 79, "discount_thb": 0, "refund_disposition": "waste" }]
+    }
+  ]
+}

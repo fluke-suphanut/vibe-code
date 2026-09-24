@@ -1,0 +1,20 @@
+.DS_Store
+
+# dependencies / build
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+next-env.d.ts
+
+# env (copied into Superset workspaces by .superset/setup.sh, never committed)
+.env
+.env.*
+!.env.example
+
+# Superset per-workspace state
+.superset/.port
+.superset/config.local.json
+
+# Claude Code personal settings
+.claude/settings.local.json
