@@ -1097,6 +1097,138 @@ export type Database = {
           },
         ]
       }
+      waste_records: {
+        Row: {
+          business_date: string
+          code: string
+          created_at: string
+          entered_qty: number | null
+          entered_unit: string | null
+          evidence: string | null
+          id: string
+          item_id: string
+          location_id: string
+          lot_id: string
+          movement_id: number
+          qty: number
+          reason: string
+          recorded_at: string
+          recorded_by: string | null
+          site_id: string
+          source_id: string | null
+          source_type: string
+          system_actor: string | null
+          unit_cost_thb: number
+          value_thb: number | null
+          waste_type: Database["public"]["Enums"]["waste_type"]
+        }
+        Insert: {
+          business_date: string
+          code: string
+          created_at?: string
+          entered_qty?: number | null
+          entered_unit?: string | null
+          evidence?: string | null
+          id?: string
+          item_id: string
+          location_id: string
+          lot_id: string
+          movement_id: number
+          qty: number
+          reason: string
+          recorded_at: string
+          recorded_by?: string | null
+          site_id: string
+          source_id?: string | null
+          source_type?: string
+          system_actor?: string | null
+          unit_cost_thb: number
+          value_thb?: number | null
+          waste_type: Database["public"]["Enums"]["waste_type"]
+        }
+        Update: {
+          business_date?: string
+          code?: string
+          created_at?: string
+          entered_qty?: number | null
+          entered_unit?: string | null
+          evidence?: string | null
+          id?: string
+          item_id?: string
+          location_id?: string
+          lot_id?: string
+          movement_id?: number
+          qty?: number
+          reason?: string
+          recorded_at?: string
+          recorded_by?: string | null
+          site_id?: string
+          source_id?: string | null
+          source_type?: string
+          system_actor?: string | null
+          unit_cost_thb?: number
+          value_thb?: number | null
+          waste_type?: Database["public"]["Enums"]["waste_type"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "waste_records_item_id_fkey"
+            columns: ["item_id"]
+            isOneToOne: false
+            referencedRelation: "items"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "waste_records_location_id_fkey"
+            columns: ["location_id"]
+            isOneToOne: false
+            referencedRelation: "locations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "waste_records_lot_id_fkey"
+            columns: ["lot_id"]
+            isOneToOne: false
+            referencedRelation: "lot_balances"
+            referencedColumns: ["lot_id"]
+          },
+          {
+            foreignKeyName: "waste_records_lot_id_fkey"
+            columns: ["lot_id"]
+            isOneToOne: false
+            referencedRelation: "lots"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "waste_records_movement_id_fkey"
+            columns: ["movement_id"]
+            isOneToOne: true
+            referencedRelation: "stock_movement_history"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "waste_records_movement_id_fkey"
+            columns: ["movement_id"]
+            isOneToOne: true
+            referencedRelation: "stock_movements"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "waste_records_recorded_by_fkey"
+            columns: ["recorded_by"]
+            isOneToOne: false
+            referencedRelation: "app_users"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "waste_records_site_id_fkey"
+            columns: ["site_id"]
+            isOneToOne: false
+            referencedRelation: "sites"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       location_stock_balances: {
@@ -1330,6 +1462,100 @@ export type Database = {
           },
         ]
       }
+      waste_record_details: {
+        Row: {
+          base_unit: Database["public"]["Enums"]["base_unit"] | null
+          business_date: string | null
+          category: string | null
+          code: string | null
+          entered_qty: number | null
+          entered_unit: string | null
+          evidence: string | null
+          expires_on: string | null
+          id: string | null
+          item_code: string | null
+          item_id: string | null
+          item_name_th: string | null
+          location_code: string | null
+          location_id: string | null
+          location_name_th: string | null
+          lot_code: string | null
+          lot_id: string | null
+          movement_id: number | null
+          qty: number | null
+          reason: string | null
+          recorded_at: string | null
+          recorded_by: string | null
+          recorded_by_name: string | null
+          site_code: string | null
+          site_id: string | null
+          site_name_th: string | null
+          site_type: Database["public"]["Enums"]["site_type"] | null
+          source_id: string | null
+          source_type: string | null
+          unit_cost_thb: number | null
+          value_thb: number | null
+          waste_type: Database["public"]["Enums"]["waste_type"] | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "waste_records_item_id_fkey"
+            columns: ["item_id"]
+            isOneToOne: false
+            referencedRelation: "items"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "waste_records_location_id_fkey"
+            columns: ["location_id"]
+            isOneToOne: false
+            referencedRelation: "locations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "waste_records_lot_id_fkey"
+            columns: ["lot_id"]
+            isOneToOne: false
+            referencedRelation: "lot_balances"
+            referencedColumns: ["lot_id"]
+          },
+          {
+            foreignKeyName: "waste_records_lot_id_fkey"
+            columns: ["lot_id"]
+            isOneToOne: false
+            referencedRelation: "lots"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "waste_records_movement_id_fkey"
+            columns: ["movement_id"]
+            isOneToOne: true
+            referencedRelation: "stock_movement_history"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "waste_records_movement_id_fkey"
+            columns: ["movement_id"]
+            isOneToOne: true
+            referencedRelation: "stock_movements"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "waste_records_recorded_by_fkey"
+            columns: ["recorded_by"]
+            isOneToOne: false
+            referencedRelation: "app_users"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "waste_records_site_id_fkey"
+            columns: ["site_id"]
+            isOneToOne: false
+            referencedRelation: "sites"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Functions: {
       adjust_stock: {
@@ -1468,6 +1694,18 @@ export type Database = {
           p_qty: number
           p_received_at: string
           p_unit_cost_thb: number
+        }
+        Returns: Json
+      }
+      record_waste: {
+        Args: {
+          p_evidence?: string
+          p_idempotency_key: string
+          p_lot_id: string
+          p_qty: number
+          p_reason: string
+          p_unit?: string
+          p_waste_type: Database["public"]["Enums"]["waste_type"]
         }
         Returns: Json
       }
@@ -1654,6 +1892,13 @@ export type Database = {
       recipe_adjustment_type: "add" | "remove" | "replace"
       site_type: "central" | "branch"
       storage_type: "cold" | "frozen" | "dry"
+      waste_type:
+        | "expired"
+        | "damaged"
+        | "spoiled"
+        | "prep_loss"
+        | "customer_return"
+        | "other"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -1817,6 +2062,14 @@ export const Constants = {
       recipe_adjustment_type: ["add", "remove", "replace"],
       site_type: ["central", "branch"],
       storage_type: ["cold", "frozen", "dry"],
+      waste_type: [
+        "expired",
+        "damaged",
+        "spoiled",
+        "prep_loss",
+        "customer_return",
+        "other",
+      ],
     },
   },
 } as const
