@@ -12,6 +12,16 @@ export type NavItem = {
 export const NAV: NavItem[] = [
   { href: "/", label: "ภาพรวม" },
   { href: "/items", label: "วัตถุดิบ" },
+  {
+    href: "/purchase-orders",
+    label: "ใบสั่งซื้อ",
+    roles: ["admin", "purchasing_manager", "approver", "warehouse_staff", "executive"],
+  },
+  {
+    href: "/suppliers",
+    label: "ผู้ขาย",
+    roles: ["admin", "purchasing_manager", "approver", "warehouse_staff", "executive"],
+  },
   { href: "/settings", label: "ตั้งค่า", roles: ["admin"] },
 ];
 

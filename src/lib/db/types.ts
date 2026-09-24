@@ -211,6 +211,224 @@ export type Database = {
           },
         ]
       }
+      purchase_order_lines: {
+        Row: {
+          amount_thb: number | null
+          id: string
+          item_id: string
+          line_no: number
+          note: string | null
+          po_id: string
+          purchase_unit: string
+          qty: number
+          qty_base: number
+          unit_price_thb: number
+          unit_to_base: number
+        }
+        Insert: {
+          amount_thb?: number | null
+          id?: string
+          item_id: string
+          line_no: number
+          note?: string | null
+          po_id: string
+          purchase_unit: string
+          qty: number
+          qty_base: number
+          unit_price_thb: number
+          unit_to_base: number
+        }
+        Update: {
+          amount_thb?: number | null
+          id?: string
+          item_id?: string
+          line_no?: number
+          note?: string | null
+          po_id?: string
+          purchase_unit?: string
+          qty?: number
+          qty_base?: number
+          unit_price_thb?: number
+          unit_to_base?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "purchase_order_lines_item_id_fkey"
+            columns: ["item_id"]
+            isOneToOne: false
+            referencedRelation: "items"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "purchase_order_lines_po_id_fkey"
+            columns: ["po_id"]
+            isOneToOne: false
+            referencedRelation: "purchase_orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      purchase_orders: {
+        Row: {
+          approval_note: string | null
+          approved_at: string | null
+          approved_by: string | null
+          code: string
+          created_at: string
+          created_by: string
+          expected_on: string | null
+          id: string
+          reason: string
+          rejected_at: string | null
+          rejected_by: string | null
+          rejection_reason: string | null
+          sent_at: string | null
+          sent_by: string | null
+          site_id: string
+          status: Database["public"]["Enums"]["po_status"]
+          submitted_at: string | null
+          submitted_by: string | null
+          supplier_id: string
+          updated_at: string
+          updated_by: string
+        }
+        Insert: {
+          approval_note?: string | null
+          approved_at?: string | null
+          approved_by?: string | null
+          code: string
+          created_at?: string
+          created_by: string
+          expected_on?: string | null
+          id?: string
+          reason: string
+          rejected_at?: string | null
+          rejected_by?: string | null
+          rejection_reason?: string | null
+          sent_at?: string | null
+          sent_by?: string | null
+          site_id: string
+          status?: Database["public"]["Enums"]["po_status"]
+          submitted_at?: string | null
+          submitted_by?: string | null
+          supplier_id: string
+          updated_at?: string
+          updated_by: string
+        }
+        Update: {
+          approval_note?: string | null
+          approved_at?: string | null
+          approved_by?: string | null
+          code?: string
+          created_at?: string
+          created_by?: string
+          expected_on?: string | null
+          id?: string
+          reason?: string
+          rejected_at?: string | null
+          rejected_by?: string | null
+          rejection_reason?: string | null
+          sent_at?: string | null
+          sent_by?: string | null
+          site_id?: string
+          status?: Database["public"]["Enums"]["po_status"]
+          submitted_at?: string | null
+          submitted_by?: string | null
+          supplier_id?: string
+          updated_at?: string
+          updated_by?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "purchase_orders_approved_by_fkey"
+            columns: ["approved_by"]
+            isOneToOne: false
+            referencedRelation: "app_users"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "purchase_orders_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "app_users"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "purchase_orders_rejected_by_fkey"
+            columns: ["rejected_by"]
+            isOneToOne: false
+            referencedRelation: "app_users"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "purchase_orders_sent_by_fkey"
+            columns: ["sent_by"]
+            isOneToOne: false
+            referencedRelation: "app_users"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "purchase_orders_site_id_fkey"
+            columns: ["site_id"]
+            isOneToOne: false
+            referencedRelation: "sites"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "purchase_orders_submitted_by_fkey"
+            columns: ["submitted_by"]
+            isOneToOne: false
+            referencedRelation: "app_users"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "purchase_orders_supplier_id_fkey"
+            columns: ["supplier_id"]
+            isOneToOne: false
+            referencedRelation: "suppliers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "purchase_orders_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "app_users"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      purchasing_settings: {
+        Row: {
+          allow_branch_po: boolean
+          id: boolean
+          separation_of_duties: boolean
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          allow_branch_po?: boolean
+          id?: boolean
+          separation_of_duties?: boolean
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          allow_branch_po?: boolean
+          id?: boolean
+          separation_of_duties?: boolean
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "purchasing_settings_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "app_users"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       sites: {
         Row: {
           code: string
@@ -241,6 +459,87 @@ export type Database = {
           name_th?: string
           timezone?: string
           type?: Database["public"]["Enums"]["site_type"]
+        }
+        Relationships: []
+      }
+      supplier_prices: {
+        Row: {
+          created_at: string
+          id: string
+          item_id: string
+          min_order_qty: number
+          price_thb: number
+          purchase_unit: string
+          supplier_id: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          item_id: string
+          min_order_qty?: number
+          price_thb: number
+          purchase_unit: string
+          supplier_id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          item_id?: string
+          min_order_qty?: number
+          price_thb?: number
+          purchase_unit?: string
+          supplier_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "supplier_prices_item_id_fkey"
+            columns: ["item_id"]
+            isOneToOne: false
+            referencedRelation: "items"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "supplier_prices_supplier_id_fkey"
+            columns: ["supplier_id"]
+            isOneToOne: false
+            referencedRelation: "suppliers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      suppliers: {
+        Row: {
+          code: string
+          contact: string | null
+          created_at: string
+          id: string
+          is_active: boolean
+          lead_time_days: number
+          name_th: string
+          updated_at: string
+        }
+        Insert: {
+          code: string
+          contact?: string | null
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          lead_time_days?: number
+          name_th: string
+          updated_at?: string
+        }
+        Update: {
+          code?: string
+          contact?: string | null
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          lead_time_days?: number
+          name_th?: string
+          updated_at?: string
         }
         Relationships: []
       }
@@ -302,18 +601,9 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      create_app_user: {
-        Args: {
-          p_all_sites: boolean
-          p_code: string
-          p_email: string
-          p_name_th: string
-          p_reason: string
-          p_roles: Database["public"]["Enums"]["app_role"][]
-          p_site_ids: string[]
-          p_user_id: string
-        }
-        Returns: undefined
+      approve_po: {
+        Args: { p_note?: string; p_po_id: string }
+        Returns: Database["public"]["Enums"]["po_status"]
       }
       create_item: {
         Args: {
@@ -329,37 +619,24 @@ export type Database = {
         }
         Returns: string
       }
-      create_location: {
-        Args: {
-          p_code: string
-          p_name_th: string
-          p_reason: string
-          p_site_id: string
-        }
-        Returns: string
-      }
-      create_site: {
-        Args: {
-          p_code: string
-          p_is_pilot: boolean
-          p_name_th: string
-          p_reason: string
-          p_timezone: string
-          p_type: Database["public"]["Enums"]["site_type"]
-        }
-        Returns: string
-      }
       delete_item_unit: {
         Args: { p_item_id: string; p_reason?: string; p_unit: string }
         Returns: undefined
       }
-      delete_location: {
-        Args: { p_location_id: string; p_reason: string }
+      delete_supplier_price: {
+        Args: { p_price_id: string; p_reason?: string }
         Returns: undefined
       }
-      delete_site: {
-        Args: { p_reason: string; p_site_id: string }
-        Returns: undefined
+      po_actor_names: {
+        Args: never
+        Returns: {
+          name_th: string
+          user_id: string
+        }[]
+      }
+      reject_po: {
+        Args: { p_po_id: string; p_reason: string }
+        Returns: Database["public"]["Enums"]["po_status"]
       }
       save_item_unit: {
         Args: {
@@ -370,21 +647,51 @@ export type Database = {
         }
         Returns: string
       }
+      save_po: {
+        Args: {
+          p_expected_on: string
+          p_lines: Json
+          p_po_id: string
+          p_reason: string
+          p_site_id: string
+          p_supplier_id: string
+        }
+        Returns: string
+      }
+      save_supplier: {
+        Args: {
+          p_code: string
+          p_contact: string
+          p_is_active?: boolean
+          p_lead_time_days: number
+          p_name_th: string
+          p_reason?: string
+          p_supplier_id: string
+        }
+        Returns: string
+      }
+      save_supplier_price: {
+        Args: {
+          p_item_id: string
+          p_min_order_qty?: number
+          p_price_thb: number
+          p_purchase_unit: string
+          p_reason?: string
+          p_supplier_id: string
+        }
+        Returns: string
+      }
+      send_po: {
+        Args: { p_po_id: string }
+        Returns: Database["public"]["Enums"]["po_status"]
+      }
+      submit_po: {
+        Args: { p_po_id: string }
+        Returns: Database["public"]["Enums"]["po_status"]
+      }
       to_base: {
         Args: { p_item_id: string; p_qty: number; p_unit: string }
         Returns: number
-      }
-      update_app_user: {
-        Args: {
-          p_all_sites: boolean
-          p_is_active: boolean
-          p_name_th: string
-          p_reason: string
-          p_roles: Database["public"]["Enums"]["app_role"][]
-          p_site_ids: string[]
-          p_user_id: string
-        }
-        Returns: undefined
       }
       update_item: {
         Args: {
@@ -401,23 +708,11 @@ export type Database = {
         }
         Returns: undefined
       }
-      update_location: {
+      update_purchasing_settings: {
         Args: {
-          p_is_active: boolean
-          p_location_id: string
-          p_name_th: string
+          p_allow_branch_po: boolean
           p_reason: string
-        }
-        Returns: undefined
-      }
-      update_site: {
-        Args: {
-          p_is_active: boolean
-          p_is_pilot: boolean
-          p_name_th: string
-          p_reason: string
-          p_site_id: string
-          p_timezone: string
+          p_separation_of_duties: boolean
         }
         Returns: undefined
       }
@@ -433,6 +728,15 @@ export type Database = {
         | "executive"
       base_unit: "g" | "ml" | "pc"
       lot_policy: "FEFO" | "FIFO"
+      po_status:
+        | "draft"
+        | "pending_approval"
+        | "approved"
+        | "rejected"
+        | "sent"
+        | "partially_received"
+        | "received"
+        | "cancelled"
       site_type: "central" | "branch"
       storage_type: "cold" | "frozen" | "dry"
     }
@@ -573,6 +877,16 @@ export const Constants = {
       ],
       base_unit: ["g", "ml", "pc"],
       lot_policy: ["FEFO", "FIFO"],
+      po_status: [
+        "draft",
+        "pending_approval",
+        "approved",
+        "rejected",
+        "sent",
+        "partially_received",
+        "received",
+        "cancelled",
+      ],
       site_type: ["central", "branch"],
       storage_type: ["cold", "frozen", "dry"],
     },
