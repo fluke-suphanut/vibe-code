@@ -795,6 +795,144 @@ export type Database = {
         }
         Relationships: []
       }
+      replenishment_request_lines: {
+        Row: {
+          id: string
+          item_id: string
+          line_no: number
+          note: string | null
+          qty_approved: number | null
+          qty_requested: number
+          request_id: string
+        }
+        Insert: {
+          id?: string
+          item_id: string
+          line_no: number
+          note?: string | null
+          qty_approved?: number | null
+          qty_requested: number
+          request_id: string
+        }
+        Update: {
+          id?: string
+          item_id?: string
+          line_no?: number
+          note?: string | null
+          qty_approved?: number | null
+          qty_requested?: number
+          request_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "replenishment_request_lines_item_id_fkey"
+            columns: ["item_id"]
+            isOneToOne: false
+            referencedRelation: "items"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "replenishment_request_lines_request_id_fkey"
+            columns: ["request_id"]
+            isOneToOne: false
+            referencedRelation: "replenishment_requests"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      replenishment_requests: {
+        Row: {
+          approval_note: string | null
+          approved_at: string | null
+          approved_by: string | null
+          code: string
+          created_at: string
+          from_site_id: string
+          id: string
+          needed_on: string | null
+          note: string | null
+          rejected_at: string | null
+          rejected_by: string | null
+          rejection_reason: string | null
+          requested_at: string
+          requested_by: string
+          site_id: string
+          status: Database["public"]["Enums"]["replenishment_status"]
+        }
+        Insert: {
+          approval_note?: string | null
+          approved_at?: string | null
+          approved_by?: string | null
+          code: string
+          created_at?: string
+          from_site_id: string
+          id?: string
+          needed_on?: string | null
+          note?: string | null
+          rejected_at?: string | null
+          rejected_by?: string | null
+          rejection_reason?: string | null
+          requested_at?: string
+          requested_by: string
+          site_id: string
+          status?: Database["public"]["Enums"]["replenishment_status"]
+        }
+        Update: {
+          approval_note?: string | null
+          approved_at?: string | null
+          approved_by?: string | null
+          code?: string
+          created_at?: string
+          from_site_id?: string
+          id?: string
+          needed_on?: string | null
+          note?: string | null
+          rejected_at?: string | null
+          rejected_by?: string | null
+          rejection_reason?: string | null
+          requested_at?: string
+          requested_by?: string
+          site_id?: string
+          status?: Database["public"]["Enums"]["replenishment_status"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "replenishment_requests_approved_by_fkey"
+            columns: ["approved_by"]
+            isOneToOne: false
+            referencedRelation: "app_users"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "replenishment_requests_from_site_id_fkey"
+            columns: ["from_site_id"]
+            isOneToOne: false
+            referencedRelation: "sites"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "replenishment_requests_rejected_by_fkey"
+            columns: ["rejected_by"]
+            isOneToOne: false
+            referencedRelation: "app_users"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "replenishment_requests_requested_by_fkey"
+            columns: ["requested_by"]
+            isOneToOne: false
+            referencedRelation: "app_users"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "replenishment_requests_site_id_fkey"
+            columns: ["site_id"]
+            isOneToOne: false
+            referencedRelation: "sites"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       sites: {
         Row: {
           code: string
@@ -1044,6 +1182,379 @@ export type Database = {
         }
         Relationships: []
       }
+      transfer_discrepancies: {
+        Row: {
+          id: string
+          item_id: string
+          note: string
+          qty_diff: number | null
+          qty_received: number
+          qty_shipped: number
+          reported_at: string
+          reported_by: string
+          resolution: string | null
+          resolved_at: string | null
+          resolved_by: string | null
+          status: Database["public"]["Enums"]["discrepancy_status"]
+          transfer_id: string
+          transfer_line_id: string
+          value_thb: number
+        }
+        Insert: {
+          id?: string
+          item_id: string
+          note: string
+          qty_diff?: number | null
+          qty_received: number
+          qty_shipped: number
+          reported_at: string
+          reported_by: string
+          resolution?: string | null
+          resolved_at?: string | null
+          resolved_by?: string | null
+          status?: Database["public"]["Enums"]["discrepancy_status"]
+          transfer_id: string
+          transfer_line_id: string
+          value_thb: number
+        }
+        Update: {
+          id?: string
+          item_id?: string
+          note?: string
+          qty_diff?: number | null
+          qty_received?: number
+          qty_shipped?: number
+          reported_at?: string
+          reported_by?: string
+          resolution?: string | null
+          resolved_at?: string | null
+          resolved_by?: string | null
+          status?: Database["public"]["Enums"]["discrepancy_status"]
+          transfer_id?: string
+          transfer_line_id?: string
+          value_thb?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "transfer_discrepancies_item_id_fkey"
+            columns: ["item_id"]
+            isOneToOne: false
+            referencedRelation: "items"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "transfer_discrepancies_reported_by_fkey"
+            columns: ["reported_by"]
+            isOneToOne: false
+            referencedRelation: "app_users"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "transfer_discrepancies_resolved_by_fkey"
+            columns: ["resolved_by"]
+            isOneToOne: false
+            referencedRelation: "app_users"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "transfer_discrepancies_transfer_id_fkey"
+            columns: ["transfer_id"]
+            isOneToOne: false
+            referencedRelation: "transfers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "transfer_discrepancies_transfer_id_fkey"
+            columns: ["transfer_id"]
+            isOneToOne: false
+            referencedRelation: "transfers_in_transit"
+            referencedColumns: ["transfer_id"]
+          },
+          {
+            foreignKeyName: "transfer_discrepancies_transfer_line_id_fkey"
+            columns: ["transfer_line_id"]
+            isOneToOne: true
+            referencedRelation: "transfer_lines"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "transfer_discrepancies_transfer_line_id_fkey"
+            columns: ["transfer_line_id"]
+            isOneToOne: true
+            referencedRelation: "transfers_in_transit"
+            referencedColumns: ["transfer_line_id"]
+          },
+        ]
+      }
+      transfer_lines: {
+        Row: {
+          id: string
+          item_id: string
+          line_no: number
+          qty_received: number | null
+          qty_shipped: number
+          receive_note: string | null
+          transfer_id: string
+        }
+        Insert: {
+          id?: string
+          item_id: string
+          line_no: number
+          qty_received?: number | null
+          qty_shipped: number
+          receive_note?: string | null
+          transfer_id: string
+        }
+        Update: {
+          id?: string
+          item_id?: string
+          line_no?: number
+          qty_received?: number | null
+          qty_shipped?: number
+          receive_note?: string | null
+          transfer_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "transfer_lines_item_id_fkey"
+            columns: ["item_id"]
+            isOneToOne: false
+            referencedRelation: "items"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "transfer_lines_transfer_id_fkey"
+            columns: ["transfer_id"]
+            isOneToOne: false
+            referencedRelation: "transfers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "transfer_lines_transfer_id_fkey"
+            columns: ["transfer_id"]
+            isOneToOne: false
+            referencedRelation: "transfers_in_transit"
+            referencedColumns: ["transfer_id"]
+          },
+        ]
+      }
+      transfer_lot_picks: {
+        Row: {
+          dest_lot_id: string | null
+          expires_on: string
+          id: string
+          in_movement_id: number | null
+          out_movement_id: number
+          pick_no: number
+          qty: number
+          qty_received: number | null
+          source_location_code: string
+          source_lot_code: string
+          source_lot_id: string
+          transfer_id: string
+          transfer_line_id: string
+          unit_cost_thb: number
+        }
+        Insert: {
+          dest_lot_id?: string | null
+          expires_on: string
+          id?: string
+          in_movement_id?: number | null
+          out_movement_id: number
+          pick_no: number
+          qty: number
+          qty_received?: number | null
+          source_location_code: string
+          source_lot_code: string
+          source_lot_id: string
+          transfer_id: string
+          transfer_line_id: string
+          unit_cost_thb: number
+        }
+        Update: {
+          dest_lot_id?: string | null
+          expires_on?: string
+          id?: string
+          in_movement_id?: number | null
+          out_movement_id?: number
+          pick_no?: number
+          qty?: number
+          qty_received?: number | null
+          source_location_code?: string
+          source_lot_code?: string
+          source_lot_id?: string
+          transfer_id?: string
+          transfer_line_id?: string
+          unit_cost_thb?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "transfer_lot_picks_dest_lot_id_fkey"
+            columns: ["dest_lot_id"]
+            isOneToOne: false
+            referencedRelation: "lot_balances"
+            referencedColumns: ["lot_id"]
+          },
+          {
+            foreignKeyName: "transfer_lot_picks_dest_lot_id_fkey"
+            columns: ["dest_lot_id"]
+            isOneToOne: false
+            referencedRelation: "lots"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "transfer_lot_picks_in_movement_id_fkey"
+            columns: ["in_movement_id"]
+            isOneToOne: false
+            referencedRelation: "stock_movement_history"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "transfer_lot_picks_in_movement_id_fkey"
+            columns: ["in_movement_id"]
+            isOneToOne: false
+            referencedRelation: "stock_movements"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "transfer_lot_picks_out_movement_id_fkey"
+            columns: ["out_movement_id"]
+            isOneToOne: false
+            referencedRelation: "stock_movement_history"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "transfer_lot_picks_out_movement_id_fkey"
+            columns: ["out_movement_id"]
+            isOneToOne: false
+            referencedRelation: "stock_movements"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "transfer_lot_picks_source_lot_id_fkey"
+            columns: ["source_lot_id"]
+            isOneToOne: false
+            referencedRelation: "lot_balances"
+            referencedColumns: ["lot_id"]
+          },
+          {
+            foreignKeyName: "transfer_lot_picks_source_lot_id_fkey"
+            columns: ["source_lot_id"]
+            isOneToOne: false
+            referencedRelation: "lots"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "transfer_lot_picks_transfer_id_fkey"
+            columns: ["transfer_id"]
+            isOneToOne: false
+            referencedRelation: "transfers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "transfer_lot_picks_transfer_id_fkey"
+            columns: ["transfer_id"]
+            isOneToOne: false
+            referencedRelation: "transfers_in_transit"
+            referencedColumns: ["transfer_id"]
+          },
+          {
+            foreignKeyName: "transfer_lot_picks_transfer_line_id_fkey"
+            columns: ["transfer_line_id"]
+            isOneToOne: false
+            referencedRelation: "transfer_lines"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "transfer_lot_picks_transfer_line_id_fkey"
+            columns: ["transfer_line_id"]
+            isOneToOne: false
+            referencedRelation: "transfers_in_transit"
+            referencedColumns: ["transfer_line_id"]
+          },
+        ]
+      }
+      transfers: {
+        Row: {
+          code: string
+          created_at: string
+          from_site_id: string
+          id: string
+          receive_note: string | null
+          received_at: string | null
+          received_by: string | null
+          request_id: string
+          shipped_at: string
+          shipped_by: string
+          status: Database["public"]["Enums"]["transfer_status"]
+          to_site_id: string
+        }
+        Insert: {
+          code: string
+          created_at?: string
+          from_site_id: string
+          id?: string
+          receive_note?: string | null
+          received_at?: string | null
+          received_by?: string | null
+          request_id: string
+          shipped_at: string
+          shipped_by: string
+          status?: Database["public"]["Enums"]["transfer_status"]
+          to_site_id: string
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          from_site_id?: string
+          id?: string
+          receive_note?: string | null
+          received_at?: string | null
+          received_by?: string | null
+          request_id?: string
+          shipped_at?: string
+          shipped_by?: string
+          status?: Database["public"]["Enums"]["transfer_status"]
+          to_site_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "transfers_from_site_id_fkey"
+            columns: ["from_site_id"]
+            isOneToOne: false
+            referencedRelation: "sites"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "transfers_received_by_fkey"
+            columns: ["received_by"]
+            isOneToOne: false
+            referencedRelation: "app_users"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "transfers_request_id_fkey"
+            columns: ["request_id"]
+            isOneToOne: true
+            referencedRelation: "replenishment_requests"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "transfers_shipped_by_fkey"
+            columns: ["shipped_by"]
+            isOneToOne: false
+            referencedRelation: "app_users"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "transfers_to_site_id_fkey"
+            columns: ["to_site_id"]
+            isOneToOne: false
+            referencedRelation: "sites"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_roles: {
         Row: {
           role: Database["public"]["Enums"]["app_role"]
@@ -1231,6 +1742,33 @@ export type Database = {
       }
     }
     Views: {
+      in_transit_balances: {
+        Row: {
+          base_unit: Database["public"]["Enums"]["base_unit"] | null
+          item_code: string | null
+          item_id: string | null
+          item_name_th: string | null
+          qty: number | null
+          to_site_id: string | null
+          transfer_count: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "transfer_lines_item_id_fkey"
+            columns: ["item_id"]
+            isOneToOne: false
+            referencedRelation: "items"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "transfers_to_site_id_fkey"
+            columns: ["to_site_id"]
+            isOneToOne: false
+            referencedRelation: "sites"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       location_stock_balances: {
         Row: {
           available_qty: number | null
@@ -1462,6 +2000,52 @@ export type Database = {
           },
         ]
       }
+      transfers_in_transit: {
+        Row: {
+          base_unit: Database["public"]["Enums"]["base_unit"] | null
+          from_site_id: string | null
+          item_code: string | null
+          item_id: string | null
+          item_name_th: string | null
+          qty: number | null
+          request_id: string | null
+          shipped_at: string | null
+          to_site_id: string | null
+          transfer_code: string | null
+          transfer_id: string | null
+          transfer_line_id: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "transfer_lines_item_id_fkey"
+            columns: ["item_id"]
+            isOneToOne: false
+            referencedRelation: "items"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "transfers_from_site_id_fkey"
+            columns: ["from_site_id"]
+            isOneToOne: false
+            referencedRelation: "sites"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "transfers_request_id_fkey"
+            columns: ["request_id"]
+            isOneToOne: true
+            referencedRelation: "replenishment_requests"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "transfers_to_site_id_fkey"
+            columns: ["to_site_id"]
+            isOneToOne: false
+            referencedRelation: "sites"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       waste_record_details: {
         Row: {
           base_unit: Database["public"]["Enums"]["base_unit"] | null
@@ -1570,6 +2154,10 @@ export type Database = {
       approve_po: {
         Args: { p_note?: string; p_po_id: string }
         Returns: Database["public"]["Enums"]["po_status"]
+      }
+      approve_replenishment_request: {
+        Args: { p_lines?: Json; p_note?: string; p_request_id: string }
+        Returns: Database["public"]["Enums"]["replenishment_status"]
       }
       create_app_user: {
         Args: {
@@ -1697,6 +2285,15 @@ export type Database = {
         }
         Returns: Json
       }
+      receive_transfer: {
+        Args: {
+          p_idempotency_key: string
+          p_lines: Json
+          p_note?: string
+          p_transfer_id: string
+        }
+        Returns: Json
+      }
       record_waste: {
         Args: {
           p_evidence?: string
@@ -1712,6 +2309,14 @@ export type Database = {
       reject_po: {
         Args: { p_po_id: string; p_reason: string }
         Returns: Database["public"]["Enums"]["po_status"]
+      }
+      reject_replenishment_request: {
+        Args: { p_reason: string; p_request_id: string }
+        Returns: Database["public"]["Enums"]["replenishment_status"]
+      }
+      resolve_transfer_discrepancy: {
+        Args: { p_discrepancy_id: string; p_resolution: string }
+        Returns: Database["public"]["Enums"]["discrepancy_status"]
       }
       save_item_unit: {
         Args: {
@@ -1781,13 +2386,60 @@ export type Database = {
         Args: { p_po_id: string }
         Returns: Database["public"]["Enums"]["po_status"]
       }
+      ship_transfer: {
+        Args: { p_idempotency_key: string; p_request_id: string }
+        Returns: Json
+      }
       submit_po: {
         Args: { p_po_id: string }
         Returns: Database["public"]["Enums"]["po_status"]
       }
+      submit_replenishment_request: {
+        Args: {
+          p_idempotency_key: string
+          p_lines: Json
+          p_needed_on: string
+          p_note: string
+          p_site_id: string
+        }
+        Returns: Json
+      }
       to_base: {
         Args: { p_item_id: string; p_qty: number; p_unit: string }
         Returns: number
+      }
+      transfer_actor_names: {
+        Args: never
+        Returns: {
+          name_th: string
+          user_id: string
+        }[]
+      }
+      transfer_pick_preview: {
+        Args: { p_request_id: string }
+        Returns: {
+          expires_on: string
+          is_short: boolean
+          item_code: string
+          item_id: string
+          line_no: number
+          location_code: string
+          lot_code: string
+          lot_id: string
+          pick_no: number
+          qty: number
+          qty_required: number
+          usable_qty: number
+        }[]
+      }
+      transfer_site_names: {
+        Args: never
+        Returns: {
+          code: string
+          name_th: string
+          site_id: string
+          type: Database["public"]["Enums"]["site_type"]
+        }[]
       }
       update_app_user: {
         Args: {
@@ -1868,6 +2520,7 @@ export type Database = {
         | "branch_staff"
         | "executive"
       base_unit: "g" | "ml" | "pc"
+      discrepancy_status: "under_investigation" | "resolved"
       lot_policy: "FEFO" | "FIFO"
       movement_type:
         | "opening_balance"
@@ -1890,8 +2543,15 @@ export type Database = {
         | "received"
         | "cancelled"
       recipe_adjustment_type: "add" | "remove" | "replace"
+      replenishment_status:
+        | "submitted"
+        | "approved"
+        | "rejected"
+        | "shipped"
+        | "received"
       site_type: "central" | "branch"
       storage_type: "cold" | "frozen" | "dry"
+      transfer_status: "in_transit" | "received"
       waste_type:
         | "expired"
         | "damaged"
@@ -2036,6 +2696,7 @@ export const Constants = {
         "executive",
       ],
       base_unit: ["g", "ml", "pc"],
+      discrepancy_status: ["under_investigation", "resolved"],
       lot_policy: ["FEFO", "FIFO"],
       movement_type: [
         "opening_balance",
@@ -2060,8 +2721,16 @@ export const Constants = {
         "cancelled",
       ],
       recipe_adjustment_type: ["add", "remove", "replace"],
+      replenishment_status: [
+        "submitted",
+        "approved",
+        "rejected",
+        "shipped",
+        "received",
+      ],
       site_type: ["central", "branch"],
       storage_type: ["cold", "frozen", "dry"],
+      transfer_status: ["in_transit", "received"],
       waste_type: [
         "expired",
         "damaged",
