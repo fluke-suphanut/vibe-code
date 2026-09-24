@@ -154,6 +154,9 @@ export function AppShell({
               <span className="md:max-lg:sr-only">ออกจากระบบ</span>
             </button>
           </form>
+          <Link href="/credits" className="mt-2 block px-3 text-[11px] text-sidebar-muted hover:text-white md:max-lg:sr-only">
+            เครดิตรูปภาพ
+          </Link>
         </div>
       </aside>
 

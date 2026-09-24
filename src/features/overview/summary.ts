@@ -3,6 +3,7 @@
 
 export type OverviewLot = {
   lot_code: string;
+  item_code?: string;
   item_name_th: string;
   site_name_th: string;
   expiry_status: string;

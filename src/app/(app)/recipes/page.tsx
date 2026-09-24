@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { RecipeCover } from "@/components/thumbs";
 import { ButtonLink, EmptyState, Notice, PageHeader, Section, Status, TextLink } from "@/components/ui";
 import { VERSION_STATUS_LABEL, versionStatuses } from "@/features/recipes/labels";
 import { listMenus, listRecipes } from "@/features/recipes/queries";
@@ -69,10 +70,15 @@ export default async function RecipesPage() {
                     className="mb-4 block bg-linen-card p-4 md:grid md:grid-cols-2 md:gap-x-8 lg:mb-0 lg:table-row lg:bg-transparent lg:p-0"
                   >
                     <td className={`${plainCell} md:col-span-2`}>
-                      <Link href={`/recipes/${r.id}`} className="bg-buttery-highlight px-1 font-medium text-aubergine-ink">
-                        {r.name_th}
-                      </Link>
-                      <span className="block text-table">{r.code}</span>
+                      <div className="flex items-center gap-3">
+                        <RecipeCover code={r.code} width={88} />
+                        <div className="min-w-0">
+                          <Link href={`/recipes/${r.id}`} className="bg-buttery-highlight px-1 font-medium text-aubergine-ink">
+                            {r.name_th}
+                          </Link>
+                          <span className="block text-table">{r.code}</span>
+                        </div>
+                      </div>
                     </td>
                     <td className={cell} data-label="ใช้อยู่:">
                       {current ? (

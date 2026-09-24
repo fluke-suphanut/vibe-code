@@ -34,7 +34,7 @@ export async function loadOverview(siteId: string | null) {
       supabase
         .from("lot_balances")
         .select(
-          "lot_code, item_name_th, site_name_th, expiry_status, days_to_expiry, available_qty, base_unit, value_thb",
+          "lot_code, item_code, item_name_th, site_name_th, expiry_status, days_to_expiry, available_qty, base_unit, value_thb",
         )
         .gt("on_hand_qty", 0),
     ),

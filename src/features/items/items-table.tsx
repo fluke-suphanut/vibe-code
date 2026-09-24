@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ItemThumb } from "@/components/thumbs";
 import { EmptyState, Status } from "@/components/ui";
 import { formatNumber, formatQty } from "@/lib/format";
 import { describeConversion, type BaseUnit } from "@/lib/units";
@@ -36,11 +37,16 @@ export function ItemsTable({ items }: { items: ItemWithUnits[] }) {
               className="mb-4 block bg-linen-card p-4 md:grid md:grid-cols-2 md:gap-x-8 lg:mb-0 lg:table-row lg:bg-transparent lg:p-0"
             >
               <td className={`${plainCell} md:col-span-2`}>
-                <Link href={`/items/${i.id}`} className="bg-buttery-highlight px-1 font-medium text-aubergine-ink">
-                  {i.name_th}
-                </Link>
-                <span className="block text-table">{i.code}</span>
-                {!i.is_active && <Status tone="warning">ปิดใช้งาน</Status>}
+                <div className="flex items-center gap-3">
+                  <ItemThumb code={i.code} size={44} />
+                  <div className="min-w-0">
+                    <Link href={`/items/${i.id}`} className="bg-buttery-highlight px-1 font-medium text-aubergine-ink">
+                      {i.name_th}
+                    </Link>
+                    <span className="block text-table">{i.code}</span>
+                    {!i.is_active && <Status tone="warning">ปิดใช้งาน</Status>}
+                  </div>
+                </div>
               </td>
               <td className={cell} data-label="หมวด:">
                 {i.category}

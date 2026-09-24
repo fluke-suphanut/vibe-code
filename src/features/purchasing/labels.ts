@@ -31,11 +31,11 @@ export const PO_STATUS_LABEL: Record<PoStatus, string> = {
 export const PO_STATUS_TONE: Record<PoStatus, StatusTone> = {
   draft: "neutral",
   pending_approval: "warning",
-  approved: "neutral",
+  approved: "success",
   rejected: "critical",
-  sent: "neutral",
+  sent: "info",
   partially_received: "warning",
-  received: "neutral",
+  received: "success",
   cancelled: "neutral",
 };
 

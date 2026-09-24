@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ItemThumb } from "@/components/thumbs";
 import { Status } from "@/components/ui";
 import { compareDecimals } from "@/lib/decimal";
 import { formatDate, formatQty } from "@/lib/format";
@@ -35,10 +36,15 @@ export function StockTable({ items, label }: { items: ItemGroup[]; label: string
         >
           <tr className="block border-b border-aubergine-ink pb-2 lg:table-row lg:border-0 lg:pb-0">
             <td className={`${plainCell} lg:pt-6`} colSpan={5}>
-              <span className="block font-medium">{item.itemName}</span>
-              <span className="block">
-                {item.itemCode} · {item.category} · {item.lotPolicy} · {item.lots.length} ล็อต
-              </span>
+              <div className="flex items-center gap-3">
+                <ItemThumb code={item.itemCode} size={40} />
+                <div className="min-w-0">
+                  <span className="block font-medium">{item.itemName}</span>
+                  <span className="block text-ink-muted">
+                    {item.itemCode} · {item.category} · {item.lotPolicy} · {item.lots.length} ล็อต
+                  </span>
+                </div>
+              </div>
             </td>
             <td className={`${num} lg:pt-6 font-medium`} data-label="คงเหลือรวม:" data-testid="item-on-hand">
               {formatQty(item.onHand, item.baseUnit)}

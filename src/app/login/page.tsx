@@ -2,6 +2,8 @@ import type { CSSProperties } from "react";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
 import { DEMO_ACCOUNTS, demoLoginEnabled } from "@/lib/demo-login";
+import { LOGIN_HERO } from "@/lib/images";
+import Link from "next/link";
 import { BrandPanel } from "./brand-panel";
 import { Notice } from "@/components/ui";
 import { DemoAccounts } from "./demo-accounts";
@@ -14,7 +16,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
 
   return (
     <main className="grid min-h-screen lg:grid-cols-[1.15fr_1fr]">
-      <BrandPanel />
+      <BrandPanel heroImage={LOGIN_HERO} />
       <section className="flex items-start justify-center px-4 py-10 md:px-12 lg:items-center lg:py-16">
         <div className="w-full max-w-md">
           <h2 className="login-rise text-heading-sm" style={{ "--d": "200ms" } as CSSProperties}>
@@ -30,6 +32,12 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
             <LoginForm next={nextPath} />
           </div>
           {demoLoginEnabled() && <DemoAccounts accounts={DEMO_ACCOUNTS} next={nextPath} />}
+          <p className="mt-10 text-[12px] text-ink-subtle">
+            รูปภาพจาก Wikimedia Commons ·{" "}
+            <Link href="/credits" className="underline underline-offset-4 hover:text-ink">
+              เครดิตรูปภาพ
+            </Link>
+          </p>
         </div>
       </section>
     </main>

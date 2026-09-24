@@ -19,10 +19,10 @@ export const REQUEST_STATUS_LABEL: Record<RequestStatus, string> = {
 // .claude/rules/ui.md: rejected is critical, waiting on someone is a warning, done is neutral.
 export const REQUEST_STATUS_TONE: Record<RequestStatus, StatusTone> = {
   submitted: "warning",
-  approved: "warning",
+  approved: "info",
   rejected: "critical",
-  shipped: "warning",
-  received: "neutral",
+  shipped: "info",
+  received: "success",
 };
 
 export const TRANSFER_STATUS_LABEL: Record<TransferStatus, string> = {
@@ -30,8 +30,8 @@ export const TRANSFER_STATUS_LABEL: Record<TransferStatus, string> = {
   received: "รับแล้ว",
 };
 export const TRANSFER_STATUS_TONE: Record<TransferStatus, StatusTone> = {
-  in_transit: "warning",
-  received: "neutral",
+  in_transit: "info",
+  received: "success",
 };
 
 export const DISCREPANCY_STATUS_LABEL: Record<DiscrepancyStatus, string> = {
@@ -40,7 +40,7 @@ export const DISCREPANCY_STATUS_LABEL: Record<DiscrepancyStatus, string> = {
 };
 export const DISCREPANCY_STATUS_TONE: Record<DiscrepancyStatus, StatusTone> = {
   under_investigation: "warning",
-  resolved: "neutral",
+  resolved: "success",
 };
 
 /** Roles that act for the warehouse: approve, pick, ship, resolve discrepancies. */

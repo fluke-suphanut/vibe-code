@@ -23,7 +23,7 @@ export async function proxy(request: NextRequest) {
   const { data } = await supabase.auth.getClaims();
   const signedIn = Boolean(data?.claims?.sub);
   const path = request.nextUrl.pathname;
-  if (!signedIn && path !== "/login") {
+  if (!signedIn && path !== "/login" && path !== "/credits") {
     const url = request.nextUrl.clone();
     url.pathname = "/login";
     url.search = path === "/" ? "" : `?next=${encodeURIComponent(path)}`;
@@ -33,6 +33,6 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // Everything except static assets and the machine-to-machine API routes (they authenticate themselves).
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|api/).*)"],
+  // Everything except static assets, public photos and the machine-to-machine API routes (they authenticate themselves).
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|images/|api/).*)"],
 };

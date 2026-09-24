@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { ItemThumb } from "@/components/thumbs";
 import { Card, cx, EmptyState, PageHeader, Status } from "@/components/ui";
 import { ActivityChart, WasteByType } from "@/features/overview/charts";
 import { CountUp } from "@/features/overview/count-up";
@@ -213,9 +214,7 @@ export default async function OverviewPage() {
                   key={l.lot_code}
                   className="flex items-center gap-4 px-5 py-3 transition-colors hover:bg-surface-muted"
                 >
-                  <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-surface-muted text-ink-muted">
-                    <Boxes className="size-5" aria-hidden />
-                  </span>
+                  <ItemThumb code={l.item_code ?? ""} size={40} />
                   <div className="min-w-0 flex-1">
                     <p className="truncate font-medium">{l.item_name_th}</p>
                     <p className="truncate text-table text-ink-muted">
