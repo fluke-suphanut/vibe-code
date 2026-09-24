@@ -1,5 +1,6 @@
 import "server-only";
 import { createClient } from "@supabase/supabase-js";
+import type { Database } from "@/lib/db/types";
 
 /**
  * Service-role client that bypasses RLS. Only for trusted server code that has no user
@@ -7,7 +8,7 @@ import { createClient } from "@supabase/supabase-js";
  * `createClient()` in ./server so RLS and the domain functions' role checks apply.
  */
 export function createAdminClient() {
-  return createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SECRET_KEY!, {
+  return createClient<Database>(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SECRET_KEY!, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
 }

@@ -24,7 +24,7 @@ Load the `supabase` and `supabase-postgres-best-practices` skills first.
 4. Ledger immutability: revoke `update`/`delete` on the ledger from app roles and add a trigger that raises on either.
 5. Apply locally with `pnpm db:reset` (all migrations, then seed modules in `scripts/seed/modules/`). Always go through `pnpm sb …`, never bare `supabase`: the wrapper points at this worktree's own stack.
 6. Test with pgTAP in `supabase/tests/` (`pnpm db:test`) and Vitest scenarios in `tests/db/`, covering RLS per role and each function's mock-data scenarios.
-7. Optionally regenerate `src/lib/db/types.ts` with `pnpm db:types`.
+7. Regenerate `src/lib/db/types.ts` with `pnpm db:types` and commit it.
 
 ## Remote project
 

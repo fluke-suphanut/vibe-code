@@ -43,7 +43,7 @@ pnpm sb stop --no-backup   # when the worktree is finished
 - **Audit**: `perform app.audit(action, entity, entity_id, reason, before, after, site_id)` for approvals, rejections, adjustments and master-data edits.
 - **Idempotency**: stock-moving commands take `p_idempotency_key text`; ticket 04 provides the shared `command_log` helpers.
 - **Types**: `numeric(18,4)` for quantities (base units) and THB. postgres.js returns numeric as strings, PostgREST as JSON numbers; compare with `Number(...)`.
-- **Generated types** (`pnpm db:types` → `src/lib/db/types.ts`) are optional; feature code may declare the row types it reads.
+- **Generated types**: `src/lib/db/types.ts` types the Supabase clients. Run `pnpm db:types` after every migration change and commit the result; when two branches both change it, the merge regenerates it from the merged migrations instead of hand-resolving.
 
 ## App patterns
 
