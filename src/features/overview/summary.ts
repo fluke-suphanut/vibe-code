@@ -1,90 +1,89 @@
 // Pure KPI computation for the overview page. Rows come from RLS-scoped views, so every
-// number is already limited to the sites the viewer may see.
+// number is already limited to the sites the viewer may see. Anything that could exceed the
+// Data API row cap (max_rows) arrives pre-counted from the server, never as raw rows.
 
 export type OverviewLot = {
   lot_code: string;
-  item_code?: string;
+  item_code: string;
   item_name_th: string;
   site_name_th: string;
   expiry_status: string;
   days_to_expiry: number;
   available_qty: string;
   base_unit: string;
-  value_thb: string;
 };
 export type OverviewBalance = {
   item_name_th: string;
   site_name_th: string;
   available_qty: string;
   reorder_point: string | null;
-  lot_count: number;
   base_unit: string;
+  /** Value of stock on hand (reserved included). */
+  value_thb: string;
 };
 
 export type OverviewRows = {
   /** Bangkok calendar date, YYYY-MM-DD. */
   today: string;
-  lots: OverviewLot[];
+  /** Server-side counts of lots still holding stock. */
+  expiredLotCount: number;
+  nearExpiryLotCount: number;
+  /** The most urgent expired / near-expiry lots (a short list, any order). */
+  attention: OverviewLot[];
+  /** One row per site × item the site has ever held (stock_balances). */
   balances: OverviewBalance[];
   pendingPoCount: number;
   inTransit: { transfer_code: string; qty: string }[];
   waste: { business_date: string; value_thb: string; waste_type: string }[];
-  /** Recent ledger movements (signed qty). */
-  movements: { occurred_at: string; qty: string; movement_type: string }[];
+  /** Server-side movement counts per Bangkok day; missing days count as zero. */
+  activity: { date: string; in: number; out: number }[];
 };
-
-const bangkokDate = (iso: string) => new Date(iso).toLocaleDateString("en-CA", { timeZone: "Asia/Bangkok" });
 
 const money = (n: number) => Math.round(n * 100) / 100;
 
-function addDays(date: string, days: number): string {
+export function addDays(date: string, days: number): string {
   const d = new Date(`${date}T00:00:00Z`);
   d.setUTCDate(d.getUTCDate() + days);
   return d.toISOString().slice(0, 10);
 }
 
-export function summarizeOverview(rows: OverviewRows) {
-  const holding = rows.lots.filter((l) => Number(l.available_qty) > 0);
-  const attention = holding
-    .filter((l) => l.expiry_status === "expired" || l.expiry_status === "near_expiry")
-    .sort((a, b) => a.days_to_expiry - b.days_to_expiry);
+/** The 7 Bangkok dates ending today, oldest first. */
+export const lastSevenDays = (today: string) => Array.from({ length: 7 }, (_, i) => addDays(today, i - 6));
 
-  // A site's assortment is the items it holds lots of; "below" is strictly less than the point.
+export function summarizeOverview(rows: OverviewRows) {
+  const attention = [...rows.attention].sort((a, b) => a.days_to_expiry - b.days_to_expiry);
+
+  // A site's assortment is every item it has held; "below" is strictly less than the point,
+  // so an item that ran out entirely is included (and sorts first).
   const belowReorder = rows.balances
-    .filter((b) => b.lot_count > 0 && b.reorder_point !== null && Number(b.available_qty) < Number(b.reorder_point))
+    .filter((b) => b.reorder_point !== null && Number(b.available_qty) < Number(b.reorder_point))
     .sort(
       (a, b) => Number(a.available_qty) / Number(a.reorder_point) - Number(b.available_qty) / Number(b.reorder_point),
     );
 
-  const days = Array.from({ length: 7 }, (_, i) => addDays(rows.today, i - 6));
+  const days = lastSevenDays(rows.today);
   const perDay = new Map(days.map((d) => [d, 0]));
-  for (const w of rows.waste) {
-    if (perDay.has(w.business_date)) perDay.set(w.business_date, perDay.get(w.business_date)! + Number(w.value_thb));
-  }
-  const wasteSeries = days.map((date) => ({ date, value: money(perDay.get(date)!) }));
-
   const byType = new Map<string, number>();
   for (const w of rows.waste) {
     if (!perDay.has(w.business_date)) continue;
+    perDay.set(w.business_date, perDay.get(w.business_date)! + Number(w.value_thb));
     byType.set(w.waste_type, (byType.get(w.waste_type) ?? 0) + Number(w.value_thb));
   }
+  const wasteSeries = days.map((date) => ({ date, value: money(perDay.get(date)!) }));
   const wasteByType = [...byType]
     .map(([type, value]) => ({ type, value: money(value) }))
     .sort((a, b) => b.value - a.value);
 
-  const activity = new Map(days.map((d) => [d, { in: 0, out: 0 }]));
-  for (const m of rows.movements) {
-    if (m.movement_type === "opening_balance") continue;
-    const day = activity.get(bangkokDate(m.occurred_at));
-    if (!day) continue;
-    if (Number(m.qty) > 0) day.in += 1;
-    else day.out += 1;
-  }
-  const activitySeries = days.map((date) => ({ date, ...activity.get(date)! }));
+  const activityByDay = new Map(rows.activity.map((a) => [a.date, a]));
+  const activitySeries = days.map((date) => ({
+    date,
+    in: activityByDay.get(date)?.in ?? 0,
+    out: activityByDay.get(date)?.out ?? 0,
+  }));
 
   return {
-    expiredLots: attention.filter((l) => l.expiry_status === "expired").length,
-    nearExpiryLots: attention.filter((l) => l.expiry_status === "near_expiry").length,
+    expiredLots: rows.expiredLotCount,
+    nearExpiryLots: rows.nearExpiryLotCount,
     attention,
     belowReorder,
     pendingPoCount: rows.pendingPoCount,
@@ -93,7 +92,7 @@ export function summarizeOverview(rows: OverviewRows) {
     wasteSeries,
     wasteByType,
     activitySeries,
-    stockValueThb: money(holding.reduce((sum, l) => sum + Number(l.value_thb), 0)),
+    stockValueThb: money(rows.balances.reduce((sum, b) => sum + Number(b.value_thb), 0)),
   };
 }
 

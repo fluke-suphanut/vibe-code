@@ -3,46 +3,28 @@ import { summarizeOverview, type OverviewRows } from "./summary";
 
 const rows: OverviewRows = {
   today: "2026-09-24",
-  lots: [
-    {
-      lot_code: "A",
-      item_name_th: "ถั่วงอก",
-      site_name_th: "สาขาอารีย์",
-      expiry_status: "expired",
-      days_to_expiry: -1,
-      available_qty: "2500",
-      base_unit: "g",
-      value_thb: "75",
-    },
+  expiredLotCount: 3,
+  nearExpiryLotCount: 8,
+  attention: [
     {
       lot_code: "B",
+      item_code: "PORK-MINCED",
       item_name_th: "หมูสับ",
       site_name_th: "สาขาสยาม",
       expiry_status: "near_expiry",
       days_to_expiry: 0,
       available_qty: "1200",
       base_unit: "g",
-      value_thb: "174",
     },
     {
-      lot_code: "C",
-      item_name_th: "กะทิ",
-      site_name_th: "คลังกลาง",
-      expiry_status: "near_expiry",
-      days_to_expiry: 2,
-      available_qty: "0",
-      base_unit: "ml",
-      value_thb: "0",
-    },
-    {
-      lot_code: "D",
-      item_name_th: "ข้าว",
-      site_name_th: "คลังกลาง",
-      expiry_status: "ok",
-      days_to_expiry: 200,
-      available_qty: "45000",
+      lot_code: "A",
+      item_code: "BEAN-SPROUT",
+      item_name_th: "ถั่วงอก",
+      site_name_th: "สาขาอารีย์",
+      expiry_status: "expired",
+      days_to_expiry: -1,
+      available_qty: "2500",
       base_unit: "g",
-      value_thb: "1980",
     },
   ],
   balances: [
@@ -51,24 +33,34 @@ const rows: OverviewRows = {
       site_name_th: "สาขาทองหล่อ",
       available_qty: "300",
       reorder_point: "2000",
-      lot_count: 1,
       base_unit: "g",
+      value_thb: "43.5",
     },
     {
       item_name_th: "กุ้ง",
       site_name_th: "สาขาทองหล่อ",
       available_qty: "1500",
       reorder_point: "1500",
-      lot_count: 1,
       base_unit: "g",
+      value_thb: "480",
     },
+    // Held before and now completely out: the most urgent reorder of all.
     {
       item_name_th: "ข้าว",
       site_name_th: "สาขาอารีย์",
       available_qty: "0",
       reorder_point: "10000",
-      lot_count: 0,
       base_unit: "g",
+      value_thb: "0",
+    },
+    // Fully reserved but still on hand: counts toward stock value.
+    {
+      item_name_th: "กะทิ",
+      site_name_th: "คลังกลาง",
+      available_qty: "0",
+      reorder_point: null,
+      base_unit: "ml",
+      value_thb: "696",
     },
   ],
   pendingPoCount: 2,
@@ -83,28 +75,26 @@ const rows: OverviewRows = {
     { business_date: "2026-09-21", value_thb: "40", waste_type: "expired" },
     { business_date: "2026-09-10", value_thb: "999", waste_type: "spoiled" },
   ],
-  movements: [
-    // 23:30 Bangkok on the 23rd is 16:30Z; 00:30 Bangkok on the 24th is 17:30Z on the 23rd.
-    { occurred_at: "2026-09-23T16:30:00Z", qty: "500", movement_type: "transfer_in" },
-    { occurred_at: "2026-09-23T17:30:00Z", qty: "-200", movement_type: "waste" },
-    { occurred_at: "2026-09-24T02:00:00Z", qty: "-300", movement_type: "sale" },
-    { occurred_at: "2026-09-10T02:00:00Z", qty: "999", movement_type: "receipt" },
-    // Opening balances are setup, not activity.
-    { occurred_at: "2026-09-20T00:00:00Z", qty: "10000", movement_type: "opening_balance" },
+  activity: [
+    { date: "2026-09-23", in: 1, out: 0 },
+    { date: "2026-09-24", in: 0, out: 2 },
   ],
 };
 
 describe("summarizeOverview", () => {
   const s = summarizeOverview(rows);
 
-  it("counts only lots that still hold stock as expired / near expiry, most urgent first", () => {
-    expect(s.expiredLots).toBe(1);
-    expect(s.nearExpiryLots).toBe(1);
+  it("uses the server-side lot counts and lists attention lots most urgent first", () => {
+    expect(s.expiredLots).toBe(3);
+    expect(s.nearExpiryLots).toBe(8);
     expect(s.attention.map((l) => l.lot_code)).toEqual(["A", "B"]);
   });
 
-  it("flags items below the reorder point only where the site stocks them (strictly below)", () => {
-    expect(s.belowReorder.map((b) => `${b.site_name_th}/${b.item_name_th}`)).toEqual(["สาขาทองหล่อ/หมูสับ"]);
+  it("flags items strictly below the reorder point, including ones that ran out, emptiest first", () => {
+    expect(s.belowReorder.map((b) => `${b.site_name_th}/${b.item_name_th}`)).toEqual([
+      "สาขาอารีย์/ข้าว",
+      "สาขาทองหล่อ/หมูสับ",
+    ]);
   });
 
   it("counts pending POs and distinct transfers in transit", () => {
@@ -125,8 +115,8 @@ describe("summarizeOverview", () => {
     ]);
   });
 
-  it("values stock on hand", () => {
-    expect(s.stockValueThb).toBe(2229);
+  it("values everything on hand, reserved stock included", () => {
+    expect(s.stockValueThb).toBe(1219.5);
   });
 
   it("splits waste of the last 7 days by type, largest first", () => {
@@ -136,10 +126,10 @@ describe("summarizeOverview", () => {
     ]);
   });
 
-  it("counts stock movements per Bangkok day as in / out, excluding opening balances", () => {
+  it("fills the 7-day activity series from per-day counts, zero where there were none", () => {
+    expect(s.activitySeries).toHaveLength(7);
     expect(s.activitySeries.at(-2)).toEqual({ date: "2026-09-23", in: 1, out: 0 });
     expect(s.activitySeries.at(-1)).toEqual({ date: "2026-09-24", in: 0, out: 2 });
-    expect(s.activitySeries.find((d) => d.date === "2026-09-20")).toEqual({ date: "2026-09-20", in: 0, out: 0 });
-    expect(s.activitySeries).toHaveLength(7);
+    expect(s.activitySeries[0]).toEqual({ date: "2026-09-18", in: 0, out: 0 });
   });
 });

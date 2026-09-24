@@ -118,7 +118,7 @@ export default async function OverviewPage() {
           hint="ตามต้นทุนล็อตที่รับจริง"
         />
         <Kpi
-          href="/stock?status=near_expiry"
+          href={s.expiredLots > 0 ? "/stock?status=expired" : "/stock?status=near_expiry"}
           icon={AlertTriangle}
           tone={s.expiredLots > 0 ? "danger" : "warning"}
           label="ล็อตที่ต้องจัดการ"
@@ -196,12 +196,14 @@ export default async function OverviewPage() {
         <Card className="p-0">
           <div className="flex items-center justify-between border-b border-line px-5 py-4">
             <h2 className="text-subheading">ล็อตที่ต้องจัดการ</h2>
-            <Link
-              href="/stock?status=near_expiry"
-              className="inline-flex items-center gap-1 text-table font-medium text-primary"
-            >
-              ดูทั้งหมด <ArrowRight className="size-4" aria-hidden />
-            </Link>
+            <div className="flex items-center gap-4 text-table font-medium">
+              <Link href="/stock?status=expired" className="text-danger hover:underline">
+                หมดอายุ {s.expiredLots}
+              </Link>
+              <Link href="/stock?status=near_expiry" className="inline-flex items-center gap-1 text-primary">
+                ใกล้หมดอายุ {s.nearExpiryLots} <ArrowRight className="size-4" aria-hidden />
+              </Link>
+            </div>
           </div>
           {s.attention.length === 0 ? (
             <div className="p-5">
