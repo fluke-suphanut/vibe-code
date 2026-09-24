@@ -332,6 +332,44 @@ export type Database = {
           },
         ]
       }
+      pos_menus: {
+        Row: {
+          created_at: string
+          id: string
+          name_th: string
+          pos_menu_code: string
+          price_thb: number | null
+          recipe_id: string | null
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          name_th: string
+          pos_menu_code: string
+          price_thb?: number | null
+          recipe_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name_th?: string
+          pos_menu_code?: string
+          price_thb?: number | null
+          recipe_id?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pos_menus_recipe_id_fkey"
+            columns: ["recipe_id"]
+            isOneToOne: false
+            referencedRelation: "recipes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       purchase_order_lines: {
         Row: {
           amount_thb: number | null
@@ -549,6 +587,213 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      recipe_ingredients: {
+        Row: {
+          entered_qty: number
+          entered_unit: string
+          id: string
+          item_id: string
+          qty: number
+          recipe_version_id: string
+        }
+        Insert: {
+          entered_qty: number
+          entered_unit: string
+          id?: string
+          item_id: string
+          qty: number
+          recipe_version_id: string
+        }
+        Update: {
+          entered_qty?: number
+          entered_unit?: string
+          id?: string
+          item_id?: string
+          qty?: number
+          recipe_version_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "recipe_ingredients_item_id_fkey"
+            columns: ["item_id"]
+            isOneToOne: false
+            referencedRelation: "items"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "recipe_ingredients_recipe_version_id_fkey"
+            columns: ["recipe_version_id"]
+            isOneToOne: false
+            referencedRelation: "recipe_versions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      recipe_option_adjustments: {
+        Row: {
+          entered_qty: number | null
+          entered_unit: string | null
+          id: string
+          item_id: string
+          position: number
+          qty: number | null
+          recipe_option_id: string
+          replace_item_id: string | null
+          type: Database["public"]["Enums"]["recipe_adjustment_type"]
+        }
+        Insert: {
+          entered_qty?: number | null
+          entered_unit?: string | null
+          id?: string
+          item_id: string
+          position: number
+          qty?: number | null
+          recipe_option_id: string
+          replace_item_id?: string | null
+          type: Database["public"]["Enums"]["recipe_adjustment_type"]
+        }
+        Update: {
+          entered_qty?: number | null
+          entered_unit?: string | null
+          id?: string
+          item_id?: string
+          position?: number
+          qty?: number | null
+          recipe_option_id?: string
+          replace_item_id?: string | null
+          type?: Database["public"]["Enums"]["recipe_adjustment_type"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "recipe_option_adjustments_item_id_fkey"
+            columns: ["item_id"]
+            isOneToOne: false
+            referencedRelation: "items"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "recipe_option_adjustments_recipe_option_id_fkey"
+            columns: ["recipe_option_id"]
+            isOneToOne: false
+            referencedRelation: "recipe_options"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "recipe_option_adjustments_replace_item_id_fkey"
+            columns: ["replace_item_id"]
+            isOneToOne: false
+            referencedRelation: "items"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      recipe_options: {
+        Row: {
+          created_at: string
+          id: string
+          name_th: string
+          pos_option_code: string
+          price_thb: number
+          recipe_id: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          name_th: string
+          pos_option_code: string
+          price_thb?: number
+          recipe_id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name_th?: string
+          pos_option_code?: string
+          price_thb?: number
+          recipe_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "recipe_options_recipe_id_fkey"
+            columns: ["recipe_id"]
+            isOneToOne: false
+            referencedRelation: "recipes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      recipe_versions: {
+        Row: {
+          change_reason: string | null
+          created_at: string
+          created_by: string | null
+          effective_from: string
+          id: string
+          recipe_id: string
+          version: number
+        }
+        Insert: {
+          change_reason?: string | null
+          created_at?: string
+          created_by?: string | null
+          effective_from: string
+          id?: string
+          recipe_id: string
+          version: number
+        }
+        Update: {
+          change_reason?: string | null
+          created_at?: string
+          created_by?: string | null
+          effective_from?: string
+          id?: string
+          recipe_id?: string
+          version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "recipe_versions_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "app_users"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "recipe_versions_recipe_id_fkey"
+            columns: ["recipe_id"]
+            isOneToOne: false
+            referencedRelation: "recipes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      recipes: {
+        Row: {
+          code: string
+          created_at: string
+          id: string
+          name_th: string
+          updated_at: string
+        }
+        Insert: {
+          code: string
+          created_at?: string
+          id?: string
+          name_th: string
+          updated_at?: string
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          id?: string
+          name_th?: string
+          updated_at?: string
+        }
+        Relationships: []
       }
       replenishment_request_lines: {
         Row: {
@@ -1363,6 +1608,138 @@ export type Database = {
           },
         ]
       }
+      waste_records: {
+        Row: {
+          business_date: string
+          code: string
+          created_at: string
+          entered_qty: number | null
+          entered_unit: string | null
+          evidence: string | null
+          id: string
+          item_id: string
+          location_id: string
+          lot_id: string
+          movement_id: number
+          qty: number
+          reason: string
+          recorded_at: string
+          recorded_by: string | null
+          site_id: string
+          source_id: string | null
+          source_type: string
+          system_actor: string | null
+          unit_cost_thb: number
+          value_thb: number | null
+          waste_type: Database["public"]["Enums"]["waste_type"]
+        }
+        Insert: {
+          business_date: string
+          code: string
+          created_at?: string
+          entered_qty?: number | null
+          entered_unit?: string | null
+          evidence?: string | null
+          id?: string
+          item_id: string
+          location_id: string
+          lot_id: string
+          movement_id: number
+          qty: number
+          reason: string
+          recorded_at: string
+          recorded_by?: string | null
+          site_id: string
+          source_id?: string | null
+          source_type?: string
+          system_actor?: string | null
+          unit_cost_thb: number
+          value_thb?: number | null
+          waste_type: Database["public"]["Enums"]["waste_type"]
+        }
+        Update: {
+          business_date?: string
+          code?: string
+          created_at?: string
+          entered_qty?: number | null
+          entered_unit?: string | null
+          evidence?: string | null
+          id?: string
+          item_id?: string
+          location_id?: string
+          lot_id?: string
+          movement_id?: number
+          qty?: number
+          reason?: string
+          recorded_at?: string
+          recorded_by?: string | null
+          site_id?: string
+          source_id?: string | null
+          source_type?: string
+          system_actor?: string | null
+          unit_cost_thb?: number
+          value_thb?: number | null
+          waste_type?: Database["public"]["Enums"]["waste_type"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "waste_records_item_id_fkey"
+            columns: ["item_id"]
+            isOneToOne: false
+            referencedRelation: "items"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "waste_records_location_id_fkey"
+            columns: ["location_id"]
+            isOneToOne: false
+            referencedRelation: "locations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "waste_records_lot_id_fkey"
+            columns: ["lot_id"]
+            isOneToOne: false
+            referencedRelation: "lot_balances"
+            referencedColumns: ["lot_id"]
+          },
+          {
+            foreignKeyName: "waste_records_lot_id_fkey"
+            columns: ["lot_id"]
+            isOneToOne: false
+            referencedRelation: "lots"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "waste_records_movement_id_fkey"
+            columns: ["movement_id"]
+            isOneToOne: true
+            referencedRelation: "stock_movement_history"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "waste_records_movement_id_fkey"
+            columns: ["movement_id"]
+            isOneToOne: true
+            referencedRelation: "stock_movements"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "waste_records_recorded_by_fkey"
+            columns: ["recorded_by"]
+            isOneToOne: false
+            referencedRelation: "app_users"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "waste_records_site_id_fkey"
+            columns: ["site_id"]
+            isOneToOne: false
+            referencedRelation: "sites"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       in_transit_balances: {
@@ -1669,6 +2046,100 @@ export type Database = {
           },
         ]
       }
+      waste_record_details: {
+        Row: {
+          base_unit: Database["public"]["Enums"]["base_unit"] | null
+          business_date: string | null
+          category: string | null
+          code: string | null
+          entered_qty: number | null
+          entered_unit: string | null
+          evidence: string | null
+          expires_on: string | null
+          id: string | null
+          item_code: string | null
+          item_id: string | null
+          item_name_th: string | null
+          location_code: string | null
+          location_id: string | null
+          location_name_th: string | null
+          lot_code: string | null
+          lot_id: string | null
+          movement_id: number | null
+          qty: number | null
+          reason: string | null
+          recorded_at: string | null
+          recorded_by: string | null
+          recorded_by_name: string | null
+          site_code: string | null
+          site_id: string | null
+          site_name_th: string | null
+          site_type: Database["public"]["Enums"]["site_type"] | null
+          source_id: string | null
+          source_type: string | null
+          unit_cost_thb: number | null
+          value_thb: number | null
+          waste_type: Database["public"]["Enums"]["waste_type"] | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "waste_records_item_id_fkey"
+            columns: ["item_id"]
+            isOneToOne: false
+            referencedRelation: "items"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "waste_records_location_id_fkey"
+            columns: ["location_id"]
+            isOneToOne: false
+            referencedRelation: "locations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "waste_records_lot_id_fkey"
+            columns: ["lot_id"]
+            isOneToOne: false
+            referencedRelation: "lot_balances"
+            referencedColumns: ["lot_id"]
+          },
+          {
+            foreignKeyName: "waste_records_lot_id_fkey"
+            columns: ["lot_id"]
+            isOneToOne: false
+            referencedRelation: "lots"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "waste_records_movement_id_fkey"
+            columns: ["movement_id"]
+            isOneToOne: true
+            referencedRelation: "stock_movement_history"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "waste_records_movement_id_fkey"
+            columns: ["movement_id"]
+            isOneToOne: true
+            referencedRelation: "stock_movements"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "waste_records_recorded_by_fkey"
+            columns: ["recorded_by"]
+            isOneToOne: false
+            referencedRelation: "app_users"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "waste_records_site_id_fkey"
+            columns: ["site_id"]
+            isOneToOne: false
+            referencedRelation: "sites"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Functions: {
       adjust_stock: {
@@ -1724,6 +2195,19 @@ export type Database = {
         }
         Returns: string
       }
+      create_recipe: {
+        Args: { p_code: string; p_name_th: string }
+        Returns: string
+      }
+      create_recipe_version: {
+        Args: {
+          p_change_reason?: string
+          p_effective_from: string
+          p_ingredients: Json
+          p_recipe_id: string
+        }
+        Returns: string
+      }
       create_site: {
         Args: {
           p_code: string
@@ -1743,6 +2227,10 @@ export type Database = {
         Args: { p_location_id: string; p_reason: string }
         Returns: undefined
       }
+      delete_recipe_option: {
+        Args: { p_option_id: string; p_reason?: string }
+        Returns: undefined
+      }
       delete_site: {
         Args: { p_reason: string; p_site_id: string }
         Returns: undefined
@@ -1750,6 +2238,32 @@ export type Database = {
       delete_supplier_price: {
         Args: { p_price_id: string; p_reason?: string }
         Returns: undefined
+      }
+      explode_menu: {
+        Args: {
+          p_at?: string
+          p_menu_code: string
+          p_option_codes?: string[]
+          p_qty?: number
+        }
+        Returns: {
+          base_unit: Database["public"]["Enums"]["base_unit"]
+          item_code: string
+          item_id: string
+          qty: number
+          recipe_code: string
+          recipe_id: string
+          recipe_version_id: string
+          version: number
+        }[]
+      }
+      map_menu: {
+        Args: {
+          p_pos_menu_code: string
+          p_reason?: string
+          p_recipe_id: string
+        }
+        Returns: string
       }
       po_actor_names: {
         Args: never
@@ -1777,6 +2291,18 @@ export type Database = {
           p_lines: Json
           p_note?: string
           p_transfer_id: string
+        }
+        Returns: Json
+      }
+      record_waste: {
+        Args: {
+          p_evidence?: string
+          p_idempotency_key: string
+          p_lot_id: string
+          p_qty: number
+          p_reason: string
+          p_unit?: string
+          p_waste_type: Database["public"]["Enums"]["waste_type"]
         }
         Returns: Json
       }
@@ -1809,6 +2335,27 @@ export type Database = {
           p_reason: string
           p_site_id: string
           p_supplier_id: string
+        }
+        Returns: string
+      }
+      save_pos_menu: {
+        Args: {
+          p_name_th: string
+          p_pos_menu_code: string
+          p_price_thb: number
+          p_reason?: string
+          p_recipe_id: string
+        }
+        Returns: string
+      }
+      save_recipe_option: {
+        Args: {
+          p_adjustments: Json
+          p_name_th: string
+          p_pos_option_code: string
+          p_price_thb: number
+          p_reason?: string
+          p_recipe_id: string
         }
         Returns: string
       }
@@ -1938,6 +2485,19 @@ export type Database = {
         }
         Returns: undefined
       }
+      update_recipe: {
+        Args: { p_name_th: string; p_reason?: string; p_recipe_id: string }
+        Returns: undefined
+      }
+      update_recipe_version: {
+        Args: {
+          p_change_reason?: string
+          p_effective_from: string
+          p_ingredients: Json
+          p_version_id: string
+        }
+        Returns: undefined
+      }
       update_site: {
         Args: {
           p_is_active: boolean
@@ -1982,6 +2542,7 @@ export type Database = {
         | "partially_received"
         | "received"
         | "cancelled"
+      recipe_adjustment_type: "add" | "remove" | "replace"
       replenishment_status:
         | "submitted"
         | "approved"
@@ -1991,6 +2552,13 @@ export type Database = {
       site_type: "central" | "branch"
       storage_type: "cold" | "frozen" | "dry"
       transfer_status: "in_transit" | "received"
+      waste_type:
+        | "expired"
+        | "damaged"
+        | "spoiled"
+        | "prep_loss"
+        | "customer_return"
+        | "other"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -2152,6 +2720,7 @@ export const Constants = {
         "received",
         "cancelled",
       ],
+      recipe_adjustment_type: ["add", "remove", "replace"],
       replenishment_status: [
         "submitted",
         "approved",
@@ -2162,6 +2731,14 @@ export const Constants = {
       site_type: ["central", "branch"],
       storage_type: ["cold", "frozen", "dry"],
       transfer_status: ["in_transit", "received"],
+      waste_type: [
+        "expired",
+        "damaged",
+        "spoiled",
+        "prep_loss",
+        "customer_return",
+        "other",
+      ],
     },
   },
 } as const
