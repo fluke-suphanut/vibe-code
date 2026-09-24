@@ -1,6 +1,6 @@
 -- 05 suppliers and purchase orders: privileges, command function hygiene and S01 in SQL.
 begin;
-select plan(12);
+select plan(14);
 
 select is((select count(*)::int from public.suppliers), 4, '05: 4 seeded suppliers');
 select is((select count(*)::int from public.supplier_prices), 26, '05: 26 seeded supplier prices');
@@ -89,6 +89,21 @@ select is(
   1,
   'S01: the approval is audited'
 );
+
+-- Review fix: purchase_order audit rows carry prices, so a branch manager must not read them,
+-- even for a branch PO (allow_branch_po); other audit rows of their site stay visible.
+insert into public.audit_log (action, entity, entity_id, site_id, after)
+values ('create', 'purchase_order', 'PO-TEST-BR', (select id from public.sites where code = 'BR-SIAM'),
+        jsonb_build_object('total_thb', 145)),
+       ('update', 'site_probe', 'PROBE-BR', (select id from public.sites where code = 'BR-SIAM'), null);
+select set_config('request.jwt.claims',
+  json_build_object('sub', (select id from public.app_users where code = 'U-MGR-SIAM'), 'role', 'authenticated')::text, true);
+set local role authenticated;
+select is((select count(*)::int from public.audit_log where entity = 'purchase_order'), 0,
+  'branch manager cannot read purchase_order audit rows (prices) of their own branch');
+select is((select count(*)::int from public.audit_log where entity_id = 'PROBE-BR'), 1,
+  'branch manager still reads other audit rows of their branch');
+reset role;
 
 select * from finish();
 rollback;
