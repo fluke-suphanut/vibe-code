@@ -30,12 +30,10 @@ describe("01 site access (S08, site part)", () => {
     await scenario(async (s) => {
       await expect(
         s.as("U-MGR-SIAM", (sql) => sql`insert into sites (code, type, name_th) values ('BR-X', 'branch', 'ทดสอบ')`),
-      ).rejects.toThrow(/row-level security/);
+      ).rejects.toThrow(/permission denied/);
 
-      await s.as("U-ADMIN", async (sql) => {
-        await sql`insert into sites (code, type, name_th) values ('BR-X', 'branch', 'ทดสอบ')`;
-        await sql`select app.audit('create', 'site', 'BR-X', 'เปิดสาขาใหม่')`;
-      });
+      // Since ticket 02, sites are written only through the audited command functions.
+      await s.as("U-ADMIN", (sql) => sql`select create_site('BR-X', 'branch', 'ทดสอบ', null, false, 'เปิดสาขาใหม่')`);
       const [log] = await s.admin(
         (sql) => sql`select a.action, u.code as actor from audit_log a join app_users u on u.id = a.actor_id`,
       );

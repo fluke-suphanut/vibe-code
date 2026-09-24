@@ -302,6 +302,19 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      create_app_user: {
+        Args: {
+          p_all_sites: boolean
+          p_code: string
+          p_email: string
+          p_name_th: string
+          p_reason: string
+          p_roles: Database["public"]["Enums"]["app_role"][]
+          p_site_ids: string[]
+          p_user_id: string
+        }
+        Returns: undefined
+      }
       create_item: {
         Args: {
           p_base_unit: Database["public"]["Enums"]["base_unit"]
@@ -316,8 +329,36 @@ export type Database = {
         }
         Returns: string
       }
+      create_location: {
+        Args: {
+          p_code: string
+          p_name_th: string
+          p_reason: string
+          p_site_id: string
+        }
+        Returns: string
+      }
+      create_site: {
+        Args: {
+          p_code: string
+          p_is_pilot: boolean
+          p_name_th: string
+          p_reason: string
+          p_timezone: string
+          p_type: Database["public"]["Enums"]["site_type"]
+        }
+        Returns: string
+      }
       delete_item_unit: {
         Args: { p_item_id: string; p_reason?: string; p_unit: string }
+        Returns: undefined
+      }
+      delete_location: {
+        Args: { p_location_id: string; p_reason: string }
+        Returns: undefined
+      }
+      delete_site: {
+        Args: { p_reason: string; p_site_id: string }
         Returns: undefined
       }
       save_item_unit: {
@@ -333,6 +374,18 @@ export type Database = {
         Args: { p_item_id: string; p_qty: number; p_unit: string }
         Returns: number
       }
+      update_app_user: {
+        Args: {
+          p_all_sites: boolean
+          p_is_active: boolean
+          p_name_th: string
+          p_reason: string
+          p_roles: Database["public"]["Enums"]["app_role"][]
+          p_site_ids: string[]
+          p_user_id: string
+        }
+        Returns: undefined
+      }
       update_item: {
         Args: {
           p_category: string
@@ -345,6 +398,26 @@ export type Database = {
           p_reorder_point_central: number
           p_shelf_life_days: number
           p_storage: Database["public"]["Enums"]["storage_type"]
+        }
+        Returns: undefined
+      }
+      update_location: {
+        Args: {
+          p_is_active: boolean
+          p_location_id: string
+          p_name_th: string
+          p_reason: string
+        }
+        Returns: undefined
+      }
+      update_site: {
+        Args: {
+          p_is_active: boolean
+          p_is_pilot: boolean
+          p_name_th: string
+          p_reason: string
+          p_site_id: string
+          p_timezone: string
         }
         Returns: undefined
       }

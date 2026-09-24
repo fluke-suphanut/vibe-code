@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { mock } from "../mock-data";
 import { signInAs } from "./helpers";
 
 test("signed-out visitors are sent to the login page", async ({ page }) => {
@@ -25,7 +26,10 @@ test("S08: branch manager sees only their branch, with no site switcher", async 
 test("executive can switch between all sites, and sign out", async ({ page }) => {
   await signInAs(page, "U-EXEC");
   const switcher = page.getByTestId("site-switcher");
-  await expect(switcher.locator("option")).toHaveCount(5); // ทุก site + 4 sites
+  // Every seeded site plus "ทุก site"; other specs may add sites of their own while this runs.
+  for (const name of ["ทุก site", ...mock.master.sites.map((s) => s.name_th)]) {
+    await expect(switcher.locator("option", { hasText: name })).toHaveCount(1);
+  }
   await switcher.selectOption("BR-ARI");
   await expect(page.getByRole("heading", { level: 1 }).locator("..")).toContainText("สาขาอารีย์");
   await page.getByRole("button", { name: "ออกจากระบบ" }).click();
