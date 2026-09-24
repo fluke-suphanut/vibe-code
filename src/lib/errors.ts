@@ -8,6 +8,7 @@ const MESSAGES: Record<string, string> = {
   duplicate_code: "รหัสนี้มีอยู่แล้ว",
   unit_is_base: "หน่วยฐาน (g, ml, pc) แปลงเป็น 1 อยู่แล้ว ไม่ต้องเพิ่มเป็นหน่วยแปลง",
   invalid_conversion: "อัตราแปลงต้องมากกว่า 0",
+  reason_required: "กรุณาระบุเหตุผล",
   no_recipe: "เมนูหรือตัวเลือกนี้ยังไม่มีสูตรที่มีผล ณ เวลาขาย",
   recipe_version_locked: "เวอร์ชันนี้เริ่มใช้แล้ว แก้ไขไม่ได้ ให้สร้างเวอร์ชันใหม่แทน",
   effective_from_in_past: "วันเริ่มใช้ต้องไม่ย้อนหลัง",

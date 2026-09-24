@@ -258,8 +258,18 @@ describe("06 recipes and POS menu mapping", () => {
       await s.as("U-ADMIN", (sql) => sql`select public.map_menu('M777', ${recipeId}::uuid)`);
       const [created] = await s.admin((sql) => sql`select name_th, recipe_id from pos_menus where pos_menu_code = 'M777'`);
       expect(created).toEqual({ name_th: "M777", recipe_id: recipeId });
+      // Changing or removing an existing mapping needs a reason (spec §3).
+      const rice = await s.idOf("recipes", "R-RICE");
+      for (const reason of [null, "  "]) {
+        await expect(
+          s.as("U-ADMIN", (sql) => sql`select public.map_menu('M777', null, ${reason})`),
+        ).rejects.toThrow(/^reason_required$/);
+        await expect(
+          s.as("U-ADMIN", (sql) => sql`select public.map_menu(${menu}, ${rice}::uuid, ${reason})`),
+        ).rejects.toThrow(/^reason_required$/);
+      }
       // Unmapping puts it back on the list.
-      await s.as("U-ADMIN", (sql) => sql`select public.map_menu('M777', null)`);
+      await s.as("U-ADMIN", (sql) => sql`select public.map_menu('M777', null, 'เมนูเลิกขาย')`);
       expect((await unmapped()).map((r) => r.pos_menu_code)).toEqual(["M777"]);
 
       const log = await s.admin(
@@ -269,7 +279,7 @@ describe("06 recipes and POS menu mapping", () => {
       expect(log).toEqual([
         { entity_id: menu, action: "map", reason: "จับคู่จากคิวผิดพลาด", before: null, after: recipeCode },
         { entity_id: "M777", action: "map", reason: null, before: null, after: recipeCode },
-        { entity_id: "M777", action: "map", reason: null, before: recipeCode, after: null },
+        { entity_id: "M777", action: "map", reason: "เมนูเลิกขาย", before: recipeCode, after: null },
       ]);
     });
   });
@@ -278,7 +288,14 @@ describe("06 recipes and POS menu mapping", () => {
     await scenario(async (s) => {
       const rice = await s.idOf("recipes", "R-RICE");
       await s.as("U-ADMIN", (sql) => sql`select public.save_pos_menu('M010', 'ข้าวสวยใหญ่', 20, ${rice}::uuid)`);
-      await s.as("U-ADMIN", (sql) => sql`select public.save_pos_menu('M010', 'ข้าวสวยจัมโบ้', 25, ${rice}::uuid)`);
+      await expect(
+        s.as("U-ADMIN", (sql) => sql`select public.save_pos_menu('M010', 'ข้าวสวยจัมโบ้', 25, ${rice}::uuid)`),
+      ).rejects.toThrow(/^reason_required$/);
+      await s.as("U-ADMIN", (sql) => sql`select public.save_pos_menu('M010', 'ข้าวสวยจัมโบ้', 25, ${rice}::uuid, 'ขึ้นราคา')`);
+      const [audit] = await s.admin(
+        (sql) => sql`select reason from audit_log where entity = 'pos_menu' and entity_id = 'M010' order by id desc limit 1`,
+      );
+      expect(audit.reason).toBe("ขึ้นราคา");
       const [m] = await s.admin((sql) => sql`select name_th, price_thb::text as price from pos_menus where pos_menu_code = 'M010'`);
       expect(m).toEqual({ name_th: "ข้าวสวยจัมโบ้", price: "25.0000" });
       expect(asMap(await s.as("U-WH", (sql) => explode(sql, "M010", [], 1, mock.scenarios.now)))).toEqual({
@@ -337,6 +354,11 @@ describe("06 recipes and POS menu mapping", () => {
       await expect(s.as("U-ADMIN", (sql) => sql`select public.create_recipe('r-test-curry', 'ซ้ำ')`)).rejects.toThrow(
         /^duplicate_code$/,
       );
+      for (const reason of [null, " "]) {
+        await expect(
+          s.as("U-ADMIN", (sql) => sql`select public.update_recipe(${id}::uuid, 'แกงเขียวหวานทดสอบ', ${reason})`),
+        ).rejects.toThrow(/^reason_required$/);
+      }
       await s.as("U-ADMIN", (sql) => sql`select public.update_recipe(${id}::uuid, 'แกงเขียวหวานทดสอบ', 'เปลี่ยนชื่อ')`);
       const [r] = await s.admin((sql) => sql`select code, name_th from recipes where id = ${id}`);
       expect(r).toEqual({ code: "R-TEST-CURRY", name_th: "แกงเขียวหวานทดสอบ" });
@@ -420,16 +442,21 @@ describe("06 recipes and POS menu mapping", () => {
   it("06: admin adds, edits and deletes an option with add/remove/replace adjustments", async () => {
     await scenario(async (s) => {
       const tomyum = await s.idOf("recipes", "R-TOMYUM");
-      const save = (adjustments: unknown, name = "ทะเลรวม") =>
+      const save = (adjustments: unknown, name = "ทะเลรวม", reason: string | null = "ปรับตัวเลือก") =>
         s.as(
           "U-ADMIN",
-          (sql) => sql`select public.save_recipe_option(${tomyum}::uuid, 'OPT-SEAFOOD', ${name}, 30, ${sql.json(adjustments as never)}) as id`,
+          (sql) => sql`select public.save_recipe_option(${tomyum}::uuid, 'OPT-SEAFOOD', ${name}, 30, ${sql.json(adjustments as never)}, ${reason}) as id`,
         );
-      const [{ id }] = await save([
-        { type: "replace", from: "SHRIMP", to: "SQUID" },
-        { type: "add", item: "SHRIMP", qty: 0.05, unit: "kg" },
-        { type: "remove", item: "COCONUT-MILK" },
-      ]);
+      // A new option needs no reason.
+      const [{ id }] = await save(
+        [
+          { type: "replace", from: "SHRIMP", to: "SQUID" },
+          { type: "add", item: "SHRIMP", qty: 0.05, unit: "kg" },
+          { type: "remove", item: "COCONUT-MILK" },
+        ],
+        "ทะเลรวม",
+        null,
+      );
       const at = mock.scenarios.now;
       const plain = asMap(await s.as("U-WH", (sql) => explode(sql, "M003", [], 1, at)));
       const seafood = asMap(await s.as("U-WH", (sql) => explode(sql, "M003", ["OPT-SEAFOOD"], 1, at)));
@@ -444,20 +471,33 @@ describe("06 recipes and POS menu mapping", () => {
       await expect(save([{ type: "double", item: "SHRIMP" }])).rejects.toThrow(/^invalid_adjustment$/);
       await expect(save([])).rejects.toThrow(/^invalid_adjustment$/);
 
-      const [{ id: same }] = await save([{ type: "add", item: "SQUID", qty: 40 }], "เพิ่มหมึก");
+      // Options are not versioned, so editing one needs a reason (spec §3).
+      for (const reason of [null, " "]) {
+        await expect(save([{ type: "add", item: "SQUID", qty: 40 }], "เพิ่มหมึก", reason)).rejects.toThrow(
+          /^reason_required$/,
+        );
+      }
+      const [{ id: same }] = await save([{ type: "add", item: "SQUID", qty: 40 }], "เพิ่มหมึก", "ลูกค้าขอหมึกเพิ่ม");
       expect(same).toBe(id);
       expect(asMap(await s.as("U-WH", (sql) => explode(sql, "M003", ["OPT-SEAFOOD"], 1, at)))).toEqual({
         ...plain,
         SQUID: 40,
       });
 
-      await s.as("U-ADMIN", (sql) => sql`select public.delete_recipe_option(${id}::uuid)`);
+      await expect(s.as("U-ADMIN", (sql) => sql`select public.delete_recipe_option(${id}::uuid)`)).rejects.toThrow(
+        /^reason_required$/,
+      );
+      await s.as("U-ADMIN", (sql) => sql`select public.delete_recipe_option(${id}::uuid, 'เลิกขายตัวเลือกนี้')`);
       await expect(s.as("U-WH", (sql) => explode(sql, "M003", ["OPT-SEAFOOD"], 1, at))).rejects.toThrow(/^no_recipe$/);
 
       const log = await s.admin(
-        (sql) => sql`select action from audit_log where entity = 'recipe' and entity_id = 'R-TOMYUM' order by id`,
+        (sql) => sql`select action, reason from audit_log where entity = 'recipe' and entity_id = 'R-TOMYUM' order by id`,
       );
-      expect(log.map((l) => l.action)).toEqual(["save_option", "save_option", "delete_option"]);
+      expect(log).toEqual([
+        { action: "save_option", reason: null },
+        { action: "save_option", reason: "ลูกค้าขอหมึกเพิ่ม" },
+        { action: "delete_option", reason: "เลิกขายตัวเลือกนี้" },
+      ]);
     });
   });
 

@@ -364,7 +364,8 @@ revoke all on function
 from public, anon, authenticated;
 
 -- ---------------------------------------------------------------------------
--- Commands (admin only, audited on entity 'recipe' / 'pos_menu' with the code as entity_id)
+-- Commands (admin only, audited on entity 'recipe' / 'pos_menu' with the code as entity_id).
+-- Changing or removing an existing record needs a reason (`reason_required`), spec §3.
 -- ---------------------------------------------------------------------------
 
 create function public.create_recipe(p_code text, p_name_th text) returns uuid
@@ -402,6 +403,9 @@ begin
   end if;
   if nullif(btrim(p_name_th), '') is null then
     raise exception 'invalid_input' using errcode = 'P0001';
+  end if;
+  if nullif(btrim(p_reason), '') is null then
+    raise exception 'reason_required' using errcode = 'P0001';
   end if;
   update public.recipes set name_th = btrim(p_name_th), updated_at = app.now() where id = p_recipe_id;
   perform app.audit('update', 'recipe', v_code, nullif(btrim(p_reason), ''),
@@ -523,6 +527,10 @@ begin
   end if;
 
   select id into v_id from public.recipe_options where recipe_id = p_recipe_id and pos_option_code = v_option;
+  -- Options are not versioned: editing one changes every later sale, so it needs a reason.
+  if v_id is not null and nullif(btrim(p_reason), '') is null then
+    raise exception 'reason_required' using errcode = 'P0001';
+  end if;
   v_before := case when v_id is not null then app.recipe_option_json(v_id) end;
   insert into public.recipe_options (recipe_id, pos_option_code, name_th, price_thb, created_at, updated_at)
   values (p_recipe_id, v_option, btrim(p_name_th), coalesce(p_price_thb, 0), app.now(), app.now())
@@ -580,6 +588,9 @@ begin
   if not found then
     raise exception 'not_found' using errcode = 'P0001';
   end if;
+  if nullif(btrim(p_reason), '') is null then
+    raise exception 'reason_required' using errcode = 'P0001';
+  end if;
   select code into v_code from public.recipes where id = v_recipe_id for update;
   v_before := app.recipe_option_json(p_option_id);
   delete from public.recipe_options where id = p_option_id;
@@ -587,7 +598,7 @@ begin
   perform app.audit('delete_option', 'recipe', v_code, nullif(btrim(p_reason), ''), v_before, null);
 end $$;
 
--- Create or edit a POS menu (code exactly as the POS sends it).
+-- Create or edit a POS menu (code exactly as the POS sends it). Editing an existing menu needs a reason.
 create function public.save_pos_menu(
   p_pos_menu_code text,
   p_name_th text,
@@ -610,6 +621,9 @@ begin
     raise exception 'not_found' using errcode = 'P0001', hint = 'recipe';
   end if;
   v_before := app.pos_menu_json(v_code);
+  if v_before is not null and nullif(btrim(p_reason), '') is null then
+    raise exception 'reason_required' using errcode = 'P0001';
+  end if;
   insert into public.pos_menus (pos_menu_code, name_th, price_thb, recipe_id, created_at, updated_at)
   values (v_code, btrim(p_name_th), p_price_thb, p_recipe_id, app.now(), app.now())
   on conflict (pos_menu_code) do update
@@ -638,6 +652,12 @@ begin
     raise exception 'not_found' using errcode = 'P0001', hint = 'recipe';
   end if;
   v_before := app.pos_menu_json(v_code);
+  -- Changing or removing a menu's recipe needs a reason; giving an unmapped menu its first
+  -- recipe does not (that is how a menu from the exception queue gets fixed).
+  if exists (select 1 from public.pos_menus where pos_menu_code = v_code and recipe_id is not null)
+     and nullif(btrim(p_reason), '') is null then
+    raise exception 'reason_required' using errcode = 'P0001';
+  end if;
   insert into public.pos_menus (pos_menu_code, name_th, recipe_id, created_at, updated_at)
   values (v_code, v_code, p_recipe_id, app.now(), app.now())
   on conflict (pos_menu_code) do update set recipe_id = excluded.recipe_id, updated_at = excluded.updated_at

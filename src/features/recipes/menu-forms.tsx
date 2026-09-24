@@ -36,6 +36,15 @@ export function MapMenuForm({
       <div className="min-w-0 flex-1 basis-56">
         <RecipeSelect recipes={recipes} defaultValue={current} label={`สูตรของ ${code}`} />
       </div>
+      {/* Changing or removing an existing mapping needs a reason; a first mapping does not. */}
+      <div className="min-w-0 flex-1 basis-56">
+        <Input
+          name="reason"
+          required={Boolean(current)}
+          aria-label={current ? `เหตุผลการเปลี่ยนสูตร ${code}` : `เหตุผล (ถ้ามี) ของ ${code}`}
+          placeholder={current ? "เหตุผลที่เปลี่ยนสูตร" : "เหตุผล (ถ้ามี)"}
+        />
+      </div>
       <Button type="submit" variant="secondary" disabled={pending}>
         บันทึก
       </Button>
@@ -66,6 +75,9 @@ export function NewMenuForm({ recipes }: { recipes: RecipeChoice[] }) {
         </Field>
         <Field label="สูตร">
           <RecipeSelect recipes={recipes} />
+        </Field>
+        <Field label="เหตุผล (ถ้ามี)" hint="ต้องระบุเมื่อรหัสนี้มีอยู่แล้วและเป็นการแก้ไขเมนูเดิม">
+          <Input name="reason" />
         </Field>
       </div>
       <Button type="submit" disabled={pending}>

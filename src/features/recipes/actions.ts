@@ -12,6 +12,8 @@ import { bangkokLocalToIso } from "./labels";
 export type ActionState = { error?: string; ok?: string; savedAt?: number };
 
 const text = (form: FormData, key: string) => String(form.get(key) ?? "").trim();
+/** The audit reason; the database requires it when an existing option, menu or mapping changes. */
+const reasonOf = (form: FormData) => text(form, "reason") || undefined;
 const INVALID = { error: errorMessage({ message: "invalid_input" }) };
 
 /** Empty input becomes NaN so it is rejected rather than read as 0. */
@@ -123,6 +125,7 @@ export async function saveRecipeOption(_prev: ActionState, form: FormData): Prom
     p_name_th: text(form, "name_th"),
     p_price_thb: price,
     p_adjustments: adjustments,
+    p_reason: reasonOf(form),
   });
   if (error) return { error: errorMessage(error) };
   revalidatePath("/recipes");
@@ -134,7 +137,10 @@ export async function deleteRecipeOption(_prev: ActionState, form: FormData): Pr
   await requireUser();
   const recipeId = text(form, "recipe_id");
   const supabase = await createClient();
-  const { error } = await supabase.rpc("delete_recipe_option", { p_option_id: text(form, "option_id") });
+  const { error } = await supabase.rpc("delete_recipe_option", {
+    p_option_id: text(form, "option_id"),
+    p_reason: reasonOf(form),
+  });
   if (error) return { error: errorMessage(error) };
   revalidatePath("/recipes");
   revalidatePath(`/recipes/${recipeId}`);
@@ -153,6 +159,7 @@ export async function savePosMenu(_prev: ActionState, form: FormData): Promise<A
     p_name_th: text(form, "name_th"),
     p_price_thb: price as number,
     p_recipe_id: (text(form, "recipe_id") || null) as string,
+    p_reason: reasonOf(form),
   });
   if (error) return { error: errorMessage(error) };
   revalidatePath("/recipes", "layout");
@@ -166,6 +173,7 @@ export async function mapMenu(_prev: ActionState, form: FormData): Promise<Actio
     p_pos_menu_code: text(form, "pos_menu_code"),
     // null unmaps the menu; the generated type does not model nullable arguments.
     p_recipe_id: (text(form, "recipe_id") || null) as string,
+    p_reason: reasonOf(form),
   });
   if (error) return { error: errorMessage(error) };
   revalidatePath("/recipes", "layout");

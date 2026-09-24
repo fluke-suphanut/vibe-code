@@ -365,6 +365,11 @@ export function OptionForm({
         items={items}
         initial={option?.adjustments ?? []}
       />
+      {option && (
+        <Field label="เหตุผลการแก้ไข" hint="ตัวเลือกไม่มีเวอร์ชัน การแก้ไขมีผลกับยอดขายถัดไปทันที บันทึกในประวัติ">
+          <Input name="reason" required />
+        </Field>
+      )}
       <Button type="submit" disabled={pending}>
         {pending ? "กำลังบันทึก…" : option ? "บันทึกตัวเลือก" : "เพิ่มตัวเลือก"}
       </Button>
@@ -375,13 +380,20 @@ export function OptionForm({
 export function DeleteOptionButton({ recipeId, optionId, code }: { recipeId: string; optionId: string; code: string }) {
   const [state, action, pending] = useActionState<ActionState, FormData>(deleteRecipeOption, {});
   return (
-    <form action={action}>
+    <form action={action} className="space-y-4" aria-label={`ลบตัวเลือก ${code}`}>
       <Messages state={state} />
       <input type="hidden" name="recipe_id" value={recipeId} />
       <input type="hidden" name="option_id" value={optionId} />
-      <Button type="submit" variant="secondary" disabled={pending}>
-        ลบตัวเลือก {code}
-      </Button>
+      <div className="flex flex-wrap items-end gap-3">
+        <div className="min-w-0 flex-1 basis-56">
+          <Field label={`เหตุผลที่ลบ ${code}`}>
+            <Input name="reason" required />
+          </Field>
+        </div>
+        <Button type="submit" variant="secondary" disabled={pending}>
+          ลบตัวเลือก {code}
+        </Button>
+      </div>
     </form>
   );
 }

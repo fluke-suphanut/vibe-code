@@ -31,6 +31,18 @@ test.afterAll(async ({}, testInfo) => {
   await sql.end();
 });
 
+/** The latest audit row for an entity, to check the reason a UI change recorded. */
+async function lastAudit(entity: string, entityId: string) {
+  const sql = postgres(process.env.DATABASE_URL!, { max: 1, onnotice: () => {} });
+  try {
+    const [row] = await sql`select action, reason from public.audit_log
+                             where entity = ${entity} and entity_id = ${entityId} order by id desc limit 1`;
+    return { ...row };
+  } finally {
+    await sql.end();
+  }
+}
+
 async function calculate(page: Page, menu: string, options: string[], at: string, qty = 1) {
   const form = page.getByRole("form", { name: "คำนวณวัตถุดิบ" });
   // The option checkboxes follow the chosen menu once the form has hydrated; retry until they do.
@@ -163,6 +175,7 @@ test("06: admin creates a recipe with versions in usage units, an option, and ma
   await create.getByRole("button", { name: "เพิ่มสูตร" }).click();
   await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
   await expect(page.getByText("เพิ่มสูตรแล้ว")).toBeVisible();
+  const recipeUrl = page.url();
 
   // Version 1 entered in usage units; the preview shows base units before saving.
   const form = page.getByRole("form", { name: "สร้างเวอร์ชันใหม่" });
@@ -220,6 +233,16 @@ test("06: admin creates a recipe with versions in usage units, an option, and ma
   await option.getByLabel("เปลี่ยนเป็น แถวที่ 1").selectOption("PORK-MINCED");
   await option.getByRole("button", { name: "เพิ่มตัวเลือก" }).click();
   await expect(page.getByTestId("option-OPT-PORK")).toContainText("เปลี่ยน อกไก่ เป็น หมูสับ (ปริมาณเท่าเดิม)");
+
+  // Options are not versioned, so editing one needs a reason, kept in the audit (spec §3).
+  const pork = page.getByTestId("option-OPT-PORK");
+  await pork.getByText("แก้ไขตัวเลือก OPT-PORK", { exact: true }).click();
+  const editOption = page.getByRole("form", { name: "แก้ไขตัวเลือก OPT-PORK" });
+  await editOption.getByLabel("ชื่อตัวเลือก").fill("เปลี่ยนเป็นหมูสับ");
+  await editOption.getByLabel("เหตุผลการแก้ไข").fill("ชื่อให้ตรงกับ POS");
+  await editOption.getByRole("button", { name: "บันทึกตัวเลือก" }).click();
+  await expect(pork.getByRole("heading", { name: "เปลี่ยนเป็นหมูสับ" })).toBeVisible();
+  expect(await lastAudit("recipe", code)).toEqual({ action: "save_option", reason: "ชื่อให้ตรงกับ POS" });
   await noSideScroll(page);
   await shot(page, "06-recipe-detail-admin");
 
@@ -244,6 +267,24 @@ test("06: admin creates a recipe with versions in usage units, an option, and ma
   // Version 1 has not started, so a sale now has no recipe yet.
   await calculate(page, menuCode, ["OPT-PORK"], new Date().toISOString());
   await expect(page.getByTestId("explode-result").getByRole("alert")).toBeVisible();
+
+  // Removing an existing mapping needs a reason; the menu goes back on the unmapped list.
+  const row = page.getByTestId(`menu-${menuCode}`);
+  await row.getByText("เปลี่ยนสูตร", { exact: true }).click();
+  const remap = row.getByRole("form", { name: `จับคู่สูตร ${menuCode}` });
+  await remap.getByLabel(`สูตรของ ${menuCode}`).selectOption("");
+  await remap.getByLabel(`เหตุผลการเปลี่ยนสูตร ${menuCode}`).fill("ยังไม่เปิดขาย");
+  await remap.getByRole("button", { name: "บันทึก" }).click();
+  await expect(page.getByTestId(`unmapped-${menuCode}`)).toBeVisible();
+  expect(await lastAudit("pos_menu", menuCode)).toEqual({ action: "map", reason: "ยังไม่เปิดขาย" });
+
+  // Deleting an option needs a reason too.
+  await page.goto(recipeUrl);
+  const del = page.getByRole("form", { name: "ลบตัวเลือก OPT-PORK" });
+  await del.getByLabel("เหตุผลที่ลบ OPT-PORK").fill("เลิกขายตัวเลือกนี้");
+  await del.getByRole("button", { name: "ลบตัวเลือก OPT-PORK" }).click();
+  await expect(page.getByTestId("option-OPT-PORK")).toHaveCount(0);
+  expect(await lastAudit("recipe", code)).toEqual({ action: "delete_option", reason: "เลิกขายตัวเลือกนี้" });
 });
 
 test("06: non-admin reads recipes and menus but cannot change them", async ({ page }) => {
