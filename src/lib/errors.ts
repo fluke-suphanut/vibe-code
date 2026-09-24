@@ -4,6 +4,10 @@ const MESSAGES: Record<string, string> = {
   forbidden: "คุณไม่มีสิทธิ์ทำรายการนี้",
   not_found: "ไม่พบรายการ",
   invalid_input: "ข้อมูลไม่ถูกต้อง",
+  unknown_unit: "หน่วยนี้ไม่มีอัตราแปลงสำหรับวัตถุดิบนี้",
+  duplicate_code: "รหัสนี้มีอยู่แล้ว",
+  unit_is_base: "หน่วยฐาน (g, ml, pc) แปลงเป็น 1 อยู่แล้ว ไม่ต้องเพิ่มเป็นหน่วยแปลง",
+  invalid_conversion: "อัตราแปลงต้องมากกว่า 0",
 };
 
 type PgError = { message?: string; code?: string } | null | undefined;

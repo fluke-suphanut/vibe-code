@@ -93,6 +93,89 @@ export type Database = {
           },
         ]
       }
+      item_units: {
+        Row: {
+          created_at: string
+          id: string
+          item_id: string
+          to_base: number
+          unit: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          item_id: string
+          to_base: number
+          unit: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          item_id?: string
+          to_base?: number
+          unit?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "item_units_item_id_fkey"
+            columns: ["item_id"]
+            isOneToOne: false
+            referencedRelation: "items"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      items: {
+        Row: {
+          base_unit: Database["public"]["Enums"]["base_unit"]
+          category: string
+          code: string
+          created_at: string
+          id: string
+          is_active: boolean
+          lot_policy: Database["public"]["Enums"]["lot_policy"]
+          name_th: string
+          reorder_point_branch: number
+          reorder_point_central: number
+          shelf_life_days: number
+          storage: Database["public"]["Enums"]["storage_type"]
+          updated_at: string
+        }
+        Insert: {
+          base_unit: Database["public"]["Enums"]["base_unit"]
+          category: string
+          code: string
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          lot_policy: Database["public"]["Enums"]["lot_policy"]
+          name_th: string
+          reorder_point_branch?: number
+          reorder_point_central?: number
+          shelf_life_days: number
+          storage: Database["public"]["Enums"]["storage_type"]
+          updated_at?: string
+        }
+        Update: {
+          base_unit?: Database["public"]["Enums"]["base_unit"]
+          category?: string
+          code?: string
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          lot_policy?: Database["public"]["Enums"]["lot_policy"]
+          name_th?: string
+          reorder_point_branch?: number
+          reorder_point_central?: number
+          shelf_life_days?: number
+          storage?: Database["public"]["Enums"]["storage_type"]
+          updated_at?: string
+        }
+        Relationships: []
+      }
       locations: {
         Row: {
           code: string
@@ -219,7 +302,52 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      create_item: {
+        Args: {
+          p_base_unit: Database["public"]["Enums"]["base_unit"]
+          p_category: string
+          p_code: string
+          p_lot_policy: Database["public"]["Enums"]["lot_policy"]
+          p_name_th: string
+          p_reorder_point_branch: number
+          p_reorder_point_central: number
+          p_shelf_life_days: number
+          p_storage: Database["public"]["Enums"]["storage_type"]
+        }
+        Returns: string
+      }
+      delete_item_unit: {
+        Args: { p_item_id: string; p_reason?: string; p_unit: string }
+        Returns: undefined
+      }
+      save_item_unit: {
+        Args: {
+          p_item_id: string
+          p_reason?: string
+          p_to_base: number
+          p_unit: string
+        }
+        Returns: string
+      }
+      to_base: {
+        Args: { p_item_id: string; p_qty: number; p_unit: string }
+        Returns: number
+      }
+      update_item: {
+        Args: {
+          p_category: string
+          p_is_active: boolean
+          p_item_id: string
+          p_lot_policy: Database["public"]["Enums"]["lot_policy"]
+          p_name_th: string
+          p_reason?: string
+          p_reorder_point_branch: number
+          p_reorder_point_central: number
+          p_shelf_life_days: number
+          p_storage: Database["public"]["Enums"]["storage_type"]
+        }
+        Returns: undefined
+      }
     }
     Enums: {
       app_role:
@@ -230,7 +358,10 @@ export type Database = {
         | "branch_manager"
         | "branch_staff"
         | "executive"
+      base_unit: "g" | "ml" | "pc"
+      lot_policy: "FEFO" | "FIFO"
       site_type: "central" | "branch"
+      storage_type: "cold" | "frozen" | "dry"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -367,7 +498,10 @@ export const Constants = {
         "branch_staff",
         "executive",
       ],
+      base_unit: ["g", "ml", "pc"],
+      lot_policy: ["FEFO", "FIFO"],
       site_type: ["central", "branch"],
+      storage_type: ["cold", "frozen", "dry"],
     },
   },
 } as const
