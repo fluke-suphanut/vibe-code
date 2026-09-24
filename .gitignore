@@ -29,3 +29,15 @@ test-results/
 # Claude Code personal settings and agent worktrees
 .claude/settings.local.json
 .claude/worktrees/
+
+# logs and editor / OS clutter
+*.log
+.idea/
+*.swp
+Thumbs.db
+
+# temp output of scripts (e.g. pnpm db:types writes types.ts.tmp first)
+*.tmp
+
+# standalone single-file prototype kept locally, not part of the app
+mvp-html/
