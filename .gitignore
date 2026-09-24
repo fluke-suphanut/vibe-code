@@ -26,5 +26,6 @@ test-results/
 .superset/.port
 .superset/config.local.json
 
-# Claude Code personal settings
+# Claude Code personal settings and agent worktrees
 .claude/settings.local.json
+.claude/worktrees/
