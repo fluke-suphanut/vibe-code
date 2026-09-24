@@ -12,6 +12,10 @@ const port = Number(
 export default defineConfig({
   testDir: "e2e",
   fullyParallel: false,
+  // One worker: specs share this worktree's database (some move stock and clean up after
+  // themselves), and parallel agents already load the machine; more workers caused
+  // sign-in and compile timeouts.
+  workers: 1,
   reporter: "list",
   use: { baseURL: `http://localhost:${port}`, trace: "retain-on-failure" },
   projects: [
