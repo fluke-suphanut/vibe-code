@@ -433,7 +433,8 @@ describe("06 recipes and POS menu mapping", () => {
       const at = mock.scenarios.now;
       const plain = asMap(await s.as("U-WH", (sql) => explode(sql, "M003", [], 1, at)));
       const seafood = asMap(await s.as("U-WH", (sql) => explode(sql, "M003", ["OPT-SEAFOOD"], 1, at)));
-      const { SHRIMP: shrimp, "COCONUT-MILK": _milk, ...rest } = plain;
+      const { SHRIMP: shrimp, ...rest } = plain;
+      delete rest["COCONUT-MILK"];
       expect(seafood).toEqual({ ...rest, SQUID: shrimp, SHRIMP: 50 });
 
       await expect(save([{ type: "add", item: "SHRIMP", qty: 1, unit: "แผง" }])).rejects.toThrow(/^unknown_unit$/);

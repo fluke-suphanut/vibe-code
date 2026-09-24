@@ -12,6 +12,7 @@ export type NavItem = {
 export const NAV: NavItem[] = [
   { href: "/", label: "ภาพรวม" },
   { href: "/items", label: "วัตถุดิบ" },
+  { href: "/recipes", label: "สูตรอาหาร" },
 ];
 
 export function navFor(roles: readonly AppRole[]): NavItem[] {
