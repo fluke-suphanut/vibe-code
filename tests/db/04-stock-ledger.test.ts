@@ -102,6 +102,16 @@ describe("04 opening balance (seed through post_opening_balance)", () => {
       expect(await movementCount(s)).toBe(before);
       expect(await lotQty(s, "CW-PORK-A")).toBe(lot.qty);
 
+      // The same replay from a session in another TimeZone is still the same request.
+      const [{ r: again }] = await s.as("U-ADMIN", async (sql) => {
+        await sql`set local timezone = 'Asia/Bangkok'`;
+        return sql`select post_opening_balance(
+          (select id from locations where code = ${lot.location}), (select id from items where code = ${lot.item}),
+          ${lot.lot_code}, ${lot.qty}, ${lot.unit_cost_thb}, ${lot.received_at}, ${lot.expires_on}, ${openingKey(lot.lot_code)}) as r`;
+      });
+      expect(again).toMatchObject({ result: "duplicate", lot_code: "CW-PORK-A", qty: lot.qty });
+      expect(await movementCount(s)).toBe(before);
+
       // Same key, different input: refused rather than silently ignored.
       await expect(
         s.as(

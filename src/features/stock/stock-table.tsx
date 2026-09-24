@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { Status } from "@/components/ui";
+import { compareDecimals } from "@/lib/decimal";
 import { formatDate, formatQty } from "@/lib/format";
 import { EXPIRY_TONE, expiryLabel } from "./labels";
-import type { ItemGroup } from "./queries";
+import type { ItemGroup } from "./group";
 
 // One markup for every width: a table from 1024px; below that each item is a block with its
 // lots stacked as labelled rows (labels from data-label), so tablets never scroll sideways.
@@ -47,7 +48,7 @@ export function StockTable({ items, label }: { items: ItemGroup[]; label: string
             </td>
             <td className={`${num} lg:pt-6 font-medium`} data-label="พร้อมใช้รวม:" data-testid="item-available">
               {formatQty(item.available, item.baseUnit)}
-              {item.usable < item.available && (
+              {compareDecimals(item.usable, item.available) < 0 && (
                 <span className="block font-normal" data-testid="item-usable">
                   ตัดได้ {formatQty(item.usable, item.baseUnit)}
                 </span>

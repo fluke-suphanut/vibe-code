@@ -1,6 +1,7 @@
 import { Button, EmptyState, Input, PageHeader, Section, Select } from "@/components/ui";
 import { EXPIRY_FILTERS, type ExpiryStatus } from "@/features/stock/labels";
-import { filterLots, groupLots, listLotBalances, lotCategories } from "@/features/stock/queries";
+import { groupLots } from "@/features/stock/group";
+import { filterLots, listLotBalances, lotCategories } from "@/features/stock/queries";
 import { StockTable } from "@/features/stock/stock-table";
 import { requireUser } from "@/lib/auth";
 import { getCurrentSite } from "@/lib/site";

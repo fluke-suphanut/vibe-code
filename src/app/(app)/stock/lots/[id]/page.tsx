@@ -3,6 +3,7 @@ import { Card, EmptyState, PageHeader, Section, Status, TextLink } from "@/compo
 import { EXPIRY_TONE, expiryLabel, MOVEMENT_LABEL, sourceLabel } from "@/features/stock/labels";
 import { getLot, getLotMovements } from "@/features/stock/queries";
 import { requireUser } from "@/lib/auth";
+import { absDecimal, decimalSign, negateDecimal } from "@/lib/decimal";
 import { formatDate, formatDateTime, formatNumber, formatQty, formatTHB } from "@/lib/format";
 
 const plainCell = "block px-0 py-1 lg:table-cell lg:border-b lg:border-hairline-mist lg:px-3 lg:py-3 lg:align-top";
@@ -10,9 +11,10 @@ const cell = `${plainCell} before:mr-2 before:font-medium before:content-[attr(d
 const num = `${cell} lg:text-right lg:whitespace-nowrap`;
 const head = "border-b border-aubergine-ink px-3 py-3 text-left font-medium";
 
-const signed = (value: number | string, unit: string) => {
-  const n = Number(value);
-  return `${n > 0 ? "+" : n < 0 ? "−" : ""}${formatQty(Math.abs(n), unit)}`;
+/** "+1,250 ก." / "−300 ก." from a numeric string, read by its sign rather than through Number(). */
+const signed = (value: string, unit: string) => {
+  const sign = decimalSign(value);
+  return `${sign > 0 ? "+" : sign < 0 ? "−" : ""}${formatQty(absDecimal(value), unit)}`;
 };
 
 export default async function LotPage({ params }: PageProps<"/stock/lots/[id]">) {
@@ -75,13 +77,13 @@ export default async function LotPage({ params }: PageProps<"/stock/lots/[id]">)
             <table className="w-full text-table tabular-nums" aria-label="ที่มาของยอดพร้อมใช้">
               <tbody>
                 {terms
-                  .filter(([, value]) => Number(value) !== 0)
+                  .filter(([, value]) => decimalSign(value) !== 0)
                   .map(([label, value, sign]) => (
                     <tr key={label} className="border-b border-hairline-mist">
                       <th scope="row" className="py-2 text-left font-normal">
                         {label}
                       </th>
-                      <td className="py-2 text-right whitespace-nowrap">{signed(Number(value) * sign, unit)}</td>
+                      <td className="py-2 text-right whitespace-nowrap">{signed(sign < 0 ? negateDecimal(value) : value, unit)}</td>
                     </tr>
                   ))}
                 <tr>

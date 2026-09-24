@@ -11,6 +11,7 @@
 --     step; public.lot_balances (next migration) recomputes it from the ledger.
 --   * Commands (security definer, in public) call the helpers in schema `app`:
 --       app.command_start / app.command_finish   idempotency (command_log)
+--       app.utc_text                             timestamptz for a command_start request, TimeZone-proof
 --       app.pick_lots                            choose lots by lot policy, lock them, no partial picks
 --       app.consume_lots                         pick_lots + one negative movement per picked lot
 --       app.post_movement                        write one movement against a known lot
@@ -229,6 +230,13 @@ create policy command_log_select on public.command_log for select to authenticat
 -- Internal helpers (schema app; executable only by the definer-owned commands)
 -- ---------------------------------------------------------------------------
 
+-- A timestamptz as fixed UTC text ("2026-09-19T01:00:00.000000Z"), independent of the session
+-- TimeZone. Commands put timestamps into their app.command_start request through this so the
+-- fingerprint of a replay does not depend on the caller's TimeZone setting.
+create function app.utc_text(p_at timestamptz) returns text
+language sql immutable set search_path = ''
+as $$ select to_char(p_at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"') $$;
+
 -- Start an idempotent command. Returns null when this key is new (the caller does the work and
 -- then calls app.command_finish), or the first call's result with "result": "duplicate" when the
 -- key was already used. A replay whose request differs from the first raises
@@ -427,6 +435,7 @@ revoke all on function
   app.lots_check_site(),
   app.apply_movement(),
   app.ledger_immutable(),
+  app.utc_text(timestamptz),
   app.command_start(text, text, uuid, jsonb),
   app.command_finish(text, text, jsonb),
   app.create_lot(text, uuid, uuid, timestamptz, date, numeric, text, text),
@@ -470,9 +479,11 @@ begin
   end if;
   perform app.require_site(v_site);
 
+  -- received_at goes into the fingerprint through app.utc_text: to_jsonb(timestamptz) renders in
+  -- the session TimeZone, which would make a replay from another TimeZone look like new input.
   v_prev := app.command_start('post_opening_balance', p_idempotency_key, v_site, jsonb_build_object(
     'location_id', p_location_id, 'item_id', p_item_id, 'lot_code', v_code, 'qty', p_qty,
-    'unit_cost_thb', p_unit_cost_thb, 'received_at', p_received_at, 'expires_on', p_expires_on));
+    'unit_cost_thb', p_unit_cost_thb, 'received_at', app.utc_text(p_received_at), 'expires_on', p_expires_on));
   if v_prev is not null then
     return v_prev;
   end if;

@@ -17,11 +17,15 @@ const dateTimeFmt = new Intl.DateTimeFormat("th-TH", {
   hour12: false,
 });
 
-/** Accepts numbers or the strings Postgres `numeric` arrives as. */
-const toNumber = (value: number | string) => (typeof value === "number" ? value : Number(value));
+/**
+ * Accepts numbers or the decimal strings Postgres `numeric` arrives as. Strings go to Intl as
+ * they are: Intl.NumberFormat formats a numeric string exactly, where Number() would round it.
+ */
+const formattable = (value: number | string) =>
+  typeof value === "number" ? value : (value.trim() as Intl.StringNumericLiteral);
 
 export function formatNumber(value: number | string): string {
-  return numberFmt.format(toNumber(value));
+  return numberFmt.format(formattable(value));
 }
 
 /** "1,250 ก."; `unit` is a base-unit code (g/ml/pc) or any display label such as "แผง". */
@@ -30,7 +34,7 @@ export function formatQty(value: number | string, unit: string): string {
 }
 
 export function formatTHB(value: number | string): string {
-  return thbFmt.format(toNumber(value));
+  return thbFmt.format(formattable(value));
 }
 
 /** "24 ก.ย. 2569" for a timestamp, or for a calendar date string "YYYY-MM-DD" (taken as that day). */
