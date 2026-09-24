@@ -31,6 +31,12 @@ const MESSAGES: Record<string, string> = {
   price_required: "ไม่มีราคาตกลงของผู้ขายสำหรับวัตถุดิบและหน่วยนี้ กรุณาระบุราคา",
   supplier_inactive: "ผู้ขายนี้ปิดใช้งานแล้ว",
   item_inactive: "วัตถุดิบนี้ปิดใช้งานแล้ว",
+  insufficient_stock: "สต็อกไม่พอ",
+  ledger_immutable: "แก้หรือลบรายการเคลื่อนไหวสต็อกไม่ได้ ต้องบันทึกรายการกลับรายการแทน",
+  idempotency_key_required: "ไม่มีรหัสอ้างอิงรายการ (idempotency key)",
+  idempotency_conflict: "รหัสอ้างอิงนี้ถูกใช้กับรายการอื่นแล้ว",
+  invalid_reversal: "กลับรายการได้เฉพาะเข้าล็อตเดิมและทิศทางตรงข้ามกับรายการเดิม",
+  already_reversed: "รายการนี้ถูกกลับรายการครบแล้ว",
 };
 
 type PgError = { message?: string; code?: string } | null | undefined;

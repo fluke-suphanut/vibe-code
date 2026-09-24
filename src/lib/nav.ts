@@ -11,6 +11,7 @@ export type NavItem = {
 // overview, stock, purchasing, receiving, transfers, POS, waste, counts, recipes, reports, settings.
 export const NAV: NavItem[] = [
   { href: "/", label: "ภาพรวม" },
+  { href: "/stock", label: "สต็อกและล็อต" },
   { href: "/items", label: "วัตถุดิบ" },
   {
     href: "/purchase-orders",

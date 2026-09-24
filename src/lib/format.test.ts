@@ -11,6 +11,13 @@ describe("format", () => {
 
   it("formats baht", () => {
     expect(formatTHB(21.75)).toBe("฿21.75");
+    expect(formatTHB("1234.5600")).toBe("฿1,234.56");
+  });
+
+  it("formats numeric strings exactly, without rounding through a JS number", () => {
+    expect(Number("99999999999999.9999")).toBe(100000000000000);
+    expect(formatQty("99999999999999.9999", "g")).toBe("99,999,999,999,999.9999 ก.");
+    expect(formatQty("-0.5000", "g")).toBe("-0.5 ก.");
   });
 
   it("shows Bangkok dates in the Buddhist year", () => {
