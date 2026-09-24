@@ -40,7 +40,7 @@ export default async function StockPage({ searchParams }: PageProps<"/stock">) {
         <form
           role="search"
           aria-label="กรองสต็อก"
-          className="mb-8 grid gap-4 md:grid-cols-2 lg:grid-cols-[14rem_14rem_12rem_1fr_auto] lg:items-end"
+          className="mb-8 grid gap-4 md:grid-cols-2 lg:grid-cols-[minmax(10rem,13rem)_minmax(10rem,13rem)_minmax(9rem,11rem)_minmax(12rem,1fr)] xl:grid-cols-[13rem_13rem_11rem_minmax(14rem,1fr)_auto] lg:items-end"
         >
           <label className="block">
             <span className="mb-2 block font-medium">site</span>

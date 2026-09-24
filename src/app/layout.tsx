@@ -1,13 +1,17 @@
 import type { Metadata } from "next";
-import { Cormorant_Garamond, Lora, Noto_Serif_Thai } from "next/font/google";
+import { IBM_Plex_Sans_Thai, Noto_Serif_Thai } from "next/font/google";
 import "./globals.css";
 
-const cormorant = Cormorant_Garamond({ variable: "--font-cormorant", subsets: ["latin"], weight: ["300", "400"] });
-const lora = Lora({ variable: "--font-lora", subsets: ["latin"], weight: ["400", "500"] });
+const plexThai = IBM_Plex_Sans_Thai({
+  variable: "--font-plex-thai",
+  subsets: ["thai", "latin"],
+  weight: ["300", "400", "500", "600", "700"],
+});
+// Serif accent for the sign-in headline only.
 const notoSerifThai = Noto_Serif_Thai({
   variable: "--font-noto-serif-thai",
   subsets: ["thai"],
-  weight: ["300", "400", "500"],
+  weight: ["300", "400"],
 });
 
 export const metadata: Metadata = {
@@ -17,7 +21,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="th" className={`${cormorant.variable} ${lora.variable} ${notoSerifThai.variable} h-full`}>
+    <html lang="th" className={`${plexThai.variable} ${notoSerifThai.variable} h-full`}>
       <body className="min-h-full">{children}</body>
     </html>
   );

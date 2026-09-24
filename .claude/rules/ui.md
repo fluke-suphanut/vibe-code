@@ -6,41 +6,30 @@ paths:
 
 # UI
 
-`DESIGN.md` is the visual system: cream canvas, warm-ink serif, flat, zero radius. It was written for an editorial site; this file is the single place where it is adapted for a data-dense, Thai-language stock app. When the two disagree, this file wins.
+`DESIGN.md` (v2, modern SaaS with a burgundy accent) is the visual system; tokens are in `src/app/globals.css`, primitives in `src/components/ui.tsx`.
 
-## Tokens
+## Build screens from the primitives
 
-- Colors, spacing and type scale come only from the `DESIGN.md` Tailwind v4 `@theme` block, plus the status colors below.
-- Surfaces: page `parchment-canvas`, cards/table rows `linen-card`, borders 1px `hairline-mist`. Radius 0 everywhere; elevation is surface steps and hairlines only.
+- `PageHeader` (eyebrow, title, description, actions) → `Section` / `Card` → `Table/Th/Td`, `Field` + `Input/Select/Textarea`, `Button`/`ButtonLink` (primary, secondary, ghost), `Status` (critical, warning, neutral, success, info), `Notice`, `EmptyState` (icon or photo, title, action), `Avatar`.
+- Colors: v2 semantic names only (`canvas`, `surface`, `ink`, `ink-muted`, `line`, `primary`, `danger`, `warning`, `success`, `info` and their `-soft` tints). The v1 names exist only as aliases for older screens.
+- Icons: `lucide-react`, 16–20px, `aria-hidden` next to a text label.
+- Photos: `itemImage(code)` / `recipeImage(code)` from `src/lib/images.ts` with `next/image`; fall back to an icon when they return null. Add any new photo to `public/images/CREDITS.md`.
 
-## Type
+## Navigation
 
-- Thai glyphs: the Latin substitutes have none, so every stack ends in Noto Serif Thai. Display: Cormorant Garamond (300) → Noto Serif Thai; body/UI: Lora (400/500) → Noto Serif Thai. Load with `next/font/google`.
-- App scale: page title `heading-sm`–`heading` weight 300; section title `subheading`; body and form labels `body-sm` (18px). Table cells and numeric inputs use 16px with `tabular-nums` — the one deliberate step below the DESIGN.md scale, for density.
-- Numbers right-aligned in tables; every quantity carries its unit label ("1,250 ก.", "3 แผง (90 ฟอง)"), per spec §5.
-- Dates `th-TH` locale (Buddhist year) in Asia/Bangkok, e.g. `24 ก.ย. 2569 10:00`.
+A new screen adds one entry to `src/lib/nav.ts` with `group` (one of `NAV_GROUPS`) and `icon` (a lucide name that exists in the `ICONS` map in `src/app/(app)/app-shell.tsx`; add it there if missing).
 
-## Actions and links
+## Content rules
 
-- Primary: filled `aubergine-ink`, white text, 8px 16px padding. One primary per view region.
-- Secondary: ink text, 1px ink border, transparent fill.
-- Links: ink text on a `buttery-highlight` background swatch. (Buttery text on cream is unreadable; the swatch is the DESIGN.md intent.)
-- Touch targets at least 44px tall: receiving and branch screens run on tablets and phones.
+- UI copy is Thai. Every quantity shows its unit (`formatQty`), money uses `formatTHB`, dates use `formatDate` / `formatDateTime` (Buddhist year, Asia/Bangkok).
+- Status is never color-only: always a Thai label.
+- Numbers right-aligned and tabular in tables.
+- Touch targets at least 40px; forms and tables stack to one column below 768px; no horizontal page scroll.
 
-## Status
+## Motion
 
-DESIGN.md defines no status colors; use exactly these, always paired with a Thai text label so color is never the only signal:
-
-| Status | Treatment | Examples |
-| --- | --- | --- |
-| Critical | `vintage-burgundy` text and 2px left rule | หมดอายุ, สต็อกไม่พอ, POS ผิดพลาด, ถูกปฏิเสธ |
-| Warning | `buttery-highlight` background, ink text | ใกล้หมดอายุ, ต่ำกว่าจุดสั่งซื้อ, รออนุมัติ, ส่วนต่าง |
-| Neutral | ink text | ปกติ, อนุมัติแล้ว, รับครบ |
-
-## Layout
-
-Max width 1200px. Section rhythm 48–64px inside app screens (80–96px is for marketing pages). Tables and forms stack to a single column below 768px, with no horizontal page scroll.
+Use the existing classes (`.page-enter` is applied by the shell, `.stagger` for card grids, `.skeleton`, `.bar-grow`, `ui-card-interactive`, `CountUp`). Keep durations ≤ 700ms; everything must still work with `prefers-reduced-motion`.
 
 ## Verify
 
-Screenshot changed screens at 1280px and 768px through the Playwright MCP against the workspace port, or dispatch the `design-reviewer` agent.
+Screenshot changed screens at 1280px and 768px (Playwright, the workspace port) or dispatch the `design-reviewer` agent.

@@ -1,73 +1,162 @@
 @import "tailwindcss";
 
-/* Tokens from DESIGN.md (Tailwind v4 @theme block) plus the app adaptations in .claude/rules/ui.md. */
+/*
+ * Design tokens — DESIGN.md v2 (modern SaaS, warm burgundy accent).
+ * New code uses the semantic names (canvas, surface, ink, line, primary, danger, warning,
+ * success, info). The v1 names further down are aliases kept so existing screens restyle
+ * without edits; do not use them in new code.
+ */
 @theme {
-  --color-aubergine-ink: #290a08;
-  --color-vintage-burgundy: #810c00;
-  --color-buttery-highlight: #fff3cc;
-  --color-parchment-canvas: #f6f0e1;
-  --color-linen-card: #fffaec;
-  --color-hairline-mist: #e5e7eb;
+  --color-canvas: #f7f6f4;
+  --color-surface: #ffffff;
+  --color-surface-muted: #f5f4f2;
+  --color-surface-sunken: #efedea;
+  --color-ink: #1c1917;
+  --color-ink-muted: #57534e;
+  --color-ink-subtle: #8a837d;
+  --color-line: #e7e5e4;
+  --color-line-strong: #d6d3d1;
+
+  --color-primary: #9f1239;
+  --color-primary-hover: #881337;
+  --color-primary-soft: #fff1f3;
+  --color-primary-muted: #fecdd6;
+
+  --color-danger: #b91c1c;
+  --color-danger-soft: #fef2f2;
+  --color-warning: #b45309;
+  --color-warning-soft: #fffbeb;
+  --color-success: #047857;
+  --color-success-soft: #ecfdf5;
+  --color-info: #1d4ed8;
+  --color-info-soft: #eff6ff;
+
+  --color-sidebar: #171211;
+  --color-sidebar-ink: #e7e1dc;
+  --color-sidebar-muted: #9b918a;
+
+  /* v1 aliases (DESIGN v1 editorial names) */
+  --color-parchment-canvas: #f7f6f4;
+  --color-linen-card: #ffffff;
   --color-paper-white: #ffffff;
+  --color-aubergine-ink: #1c1917;
+  --color-hairline-mist: #e7e5e4;
+  --color-buttery-highlight: #fffbeb;
+  --color-vintage-burgundy: #b91c1c;
 
-  --font-display: var(--font-cormorant), var(--font-noto-serif-thai), serif;
-  --font-body: var(--font-lora), var(--font-noto-serif-thai), serif;
+  --font-sans: var(--font-plex-thai), ui-sans-serif, system-ui, sans-serif;
+  --font-body: var(--font-plex-thai), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-plex-thai), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-noto-serif-thai), serif;
 
-  --text-table: 16px;
-  --text-table--line-height: 1.4;
-  --text-body-sm: 18px;
-  --text-body-sm--line-height: 1.5;
-  --text-body-sm--letter-spacing: -0.18px;
-  --text-body: 20px;
-  --text-body--line-height: 1.5;
-  --text-subheading: 26px;
-  --text-subheading--line-height: 1.2;
-  --text-subheading--letter-spacing: -0.26px;
-  --text-heading-sm: 32px;
-  --text-heading-sm--line-height: 1.1;
-  --text-heading-sm--letter-spacing: -0.64px;
-  --text-heading: 48px;
-  --text-heading--line-height: 1.1;
-  --text-heading--letter-spacing: -1.44px;
+  --text-table: 14px;
+  --text-table--line-height: 1.45;
+  --text-body-sm: 15px;
+  --text-body-sm--line-height: 1.55;
+  --text-body: 16px;
+  --text-body--line-height: 1.6;
+  --text-subheading: 18px;
+  --text-subheading--line-height: 1.35;
+  --text-heading-sm: 24px;
+  --text-heading-sm--line-height: 1.25;
+  --text-heading-sm--letter-spacing: -0.01em;
+  --text-heading: 30px;
+  --text-heading--line-height: 1.2;
+  --text-heading--letter-spacing: -0.015em;
 
-  --radius-*: initial;
-  --shadow-*: initial;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+
+  --shadow-xs: 0 1px 2px rgb(28 25 23 / 0.05);
+  --shadow-sm: 0 1px 2px rgb(28 25 23 / 0.06), 0 1px 3px rgb(28 25 23 / 0.08);
+  --shadow-md: 0 2px 4px rgb(28 25 23 / 0.04), 0 6px 16px rgb(28 25 23 / 0.08);
+  --shadow-lg: 0 8px 16px rgb(28 25 23 / 0.06), 0 20px 40px rgb(28 25 23 / 0.12);
+  --shadow-primary: 0 1px 2px rgb(159 18 57 / 0.25), 0 4px 12px rgb(159 18 57 / 0.25);
+
+  --ease-out-soft: cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
 @layer base {
   html {
-    background: var(--color-parchment-canvas);
-    color: var(--color-aubergine-ink);
+    background: var(--color-canvas);
+    color: var(--color-ink);
+    -webkit-font-smoothing: antialiased;
   }
   body {
-    font-family: var(--font-body);
+    font-family: var(--font-sans);
     font-size: var(--text-body-sm);
-    line-height: 1.5;
-    letter-spacing: -0.01em;
+    line-height: 1.55;
   }
   h1,
   h2,
   h3 {
-    font-family: var(--font-display);
-    font-weight: 300;
+    font-family: var(--font-sans);
+    font-weight: 600;
+    color: var(--color-ink);
+  }
+  ::selection {
+    background: var(--color-primary-muted);
   }
   :focus-visible {
-    outline: 2px solid var(--color-aubergine-ink);
+    outline: 2px solid var(--color-primary);
     outline-offset: 2px;
   }
 
-  /* Tables: tinted header, zebra rows, animated row highlight */
+  /* Form controls: rounded, quiet border, primary focus ring */
+  input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
+  select,
+  textarea {
+    border-radius: var(--radius-md);
+    border-color: var(--color-line-strong);
+    box-shadow: var(--shadow-xs);
+  }
+  input:not([type="checkbox"]):not([type="radio"]):hover,
+  select:hover,
+  textarea:hover {
+    border-color: var(--color-ink-subtle);
+  }
+  input:not([type="checkbox"]):not([type="radio"]):focus,
+  select:focus,
+  textarea:focus {
+    outline: none;
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 4px rgb(159 18 57 / 0.12);
+  }
+  input[type="checkbox"],
+  input[type="radio"] {
+    accent-color: var(--color-primary);
+  }
+  button {
+    border-radius: var(--radius-md);
+  }
+
+  /* Tables: quiet header band, hairline rows, soft hover */
+  table {
+    border-collapse: separate;
+    border-spacing: 0;
+  }
   thead th {
-    background: var(--color-linen-card);
+    background: var(--color-surface-muted);
+    color: var(--color-ink-muted);
+    font-weight: 500;
+    border-bottom: 1px solid var(--color-line) !important;
+  }
+  thead th:first-child {
+    border-top-left-radius: var(--radius-md);
+  }
+  thead th:last-child {
+    border-top-right-radius: var(--radius-md);
   }
   tbody tr {
-    transition: background-color 180ms ease;
-  }
-  tbody tr:nth-child(even) {
-    background: color-mix(in srgb, var(--color-linen-card) 70%, transparent);
+    transition: background-color 160ms ease;
   }
   tbody tr:hover {
-    background: var(--color-buttery-highlight);
+    background: color-mix(in srgb, var(--color-primary-soft) 60%, var(--color-surface));
+  }
+  tbody td {
+    border-color: var(--color-line);
   }
 
   /* Interactive elements ease between states */
@@ -77,108 +166,181 @@
   select,
   textarea {
     transition:
-      background-color 180ms ease,
-      border-color 180ms ease,
-      color 180ms ease,
-      opacity 180ms ease,
+      background-color 160ms ease,
+      border-color 160ms ease,
+      box-shadow 160ms ease,
+      color 160ms ease,
+      opacity 160ms ease,
       transform 120ms ease;
   }
-  button:not(:disabled):active,
-  a[class*="bg-aubergine-ink"]:active {
-    transform: translateY(1px) scale(0.98);
+  button:not(:disabled):active {
+    transform: translateY(1px) scale(0.985);
+  }
+
+  /* v1 screens used bg-aubergine-ink as the primary fill: render those as primary. */
+  button[class*="bg-aubergine-ink"],
+  a[class*="bg-aubergine-ink"] {
+    background: var(--color-primary);
+    box-shadow: var(--shadow-primary);
   }
   button[class*="bg-aubergine-ink"]:not(:disabled):hover,
   a[class*="bg-aubergine-ink"]:hover {
-    background: color-mix(in srgb, var(--color-aubergine-ink) 85%, var(--color-vintage-burgundy));
+    background: var(--color-primary-hover);
   }
-  input:hover,
-  select:hover,
-  textarea:hover {
-    border-color: color-mix(in srgb, var(--color-aubergine-ink) 40%, var(--color-hairline-mist));
+  /* v1 secondary buttons (ink outline) become neutral outline buttons. */
+  button[class*="border-aubergine-ink"],
+  a[class*="border-aubergine-ink"] {
+    border-color: var(--color-line-strong);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-xs);
+    border-radius: var(--radius-md);
   }
-  input:focus,
-  select:focus,
-  textarea:focus {
-    border-color: var(--color-aubergine-ink);
+  button[class*="border-aubergine-ink"]:hover,
+  a[class*="border-aubergine-ink"]:hover {
+    background: var(--color-surface-muted);
+    border-color: var(--color-ink-subtle);
   }
 }
 
 @layer components {
-  /* Page content rises in on navigation; sections follow in a short stagger. */
-  .page-enter {
-    animation: page-enter 420ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  /* Cards / panels (v1 bg-linen-card included): white, rounded, hairline, soft shadow. */
+  .bg-linen-card,
+  .ui-card {
+    background: var(--color-surface);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-xs);
   }
-  .page-enter > section,
-  .page-enter > div,
-  .page-enter > form {
-    animation: page-enter 480ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  .ui-card-interactive {
+    transition:
+      transform 200ms var(--ease-out-soft),
+      box-shadow 200ms var(--ease-out-soft),
+      border-color 200ms ease;
+  }
+  .ui-card-interactive:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+    border-color: var(--color-line-strong);
+  }
+
+  /* Page content rises in on navigation; direct children follow in a short stagger. */
+  .page-enter > * {
+    animation: page-enter 360ms var(--ease-out-soft) both;
   }
   .page-enter > :nth-child(2) {
-    animation-delay: 60ms;
+    animation-delay: 40ms;
   }
   .page-enter > :nth-child(3) {
-    animation-delay: 120ms;
+    animation-delay: 80ms;
   }
   .page-enter > :nth-child(4) {
-    animation-delay: 180ms;
+    animation-delay: 120ms;
   }
   .page-enter > :nth-child(n + 5) {
-    animation-delay: 240ms;
+    animation-delay: 160ms;
   }
 
-  /* Cards: a hairline edge so the layer reads against the canvas, darker on hover */
-  .bg-linen-card {
-    border: 1px solid color-mix(in srgb, var(--color-hairline-mist) 60%, var(--color-linen-card));
+  /* Staggered children inside a grid (KPI cards, recipe cards). */
+  .stagger > * {
+    animation: page-enter 420ms var(--ease-out-soft) both;
   }
-  .page-enter .bg-linen-card:hover {
-    border-color: color-mix(in srgb, var(--color-aubergine-ink) 30%, var(--color-hairline-mist));
+  .stagger > :nth-child(2) {
+    animation-delay: 50ms;
+  }
+  .stagger > :nth-child(3) {
+    animation-delay: 100ms;
+  }
+  .stagger > :nth-child(4) {
+    animation-delay: 150ms;
+  }
+  .stagger > :nth-child(5) {
+    animation-delay: 200ms;
+  }
+  .stagger > :nth-child(n + 6) {
+    animation-delay: 250ms;
   }
 
-  /* Navigation: animated underline, solid for the current page */
-  .nav-link {
+  /* Skeleton shimmer for loading states. */
+  .skeleton {
+    border-radius: var(--radius-md);
+    background: linear-gradient(
+      90deg,
+      var(--color-surface-sunken) 0%,
+      var(--color-surface-muted) 50%,
+      var(--color-surface-sunken) 100%
+    );
+    background-size: 200% 100%;
+    animation: shimmer 1.4s linear infinite;
+  }
+
+  /* Chart bars grow in from their baseline. */
+  .bar-grow {
+    transform-origin: bottom;
+    animation: grow-y 560ms var(--ease-out-soft) both;
+  }
+  .bar-grow-x {
+    transform-origin: left;
+    animation: grow-x 620ms var(--ease-out-soft) both;
+  }
+
+  /* Sparkline stroke draws in once. */
+  .sparkline-draw {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: draw-line 900ms var(--ease-out-soft) 250ms forwards;
+  }
+
+  /* Sidebar navigation */
+  .side-link {
     position: relative;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border-radius: var(--radius-md);
+    padding: 8px 12px;
+    color: var(--color-sidebar-ink);
+    font-weight: 500;
   }
-  .nav-link::after {
+  .side-link:hover {
+    background: rgb(255 255 255 / 0.06);
+    color: #ffffff;
+  }
+  .side-link[aria-current="page"] {
+    background: rgb(255 255 255 / 0.1);
+    color: #ffffff;
+  }
+  .side-link[aria-current="page"]::before {
     content: "";
     position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    height: 3px;
-    background: var(--color-aubergine-ink);
-    transform: scaleX(0);
-    transform-origin: left;
-    transition: transform 220ms ease;
+    left: -12px;
+    top: 8px;
+    bottom: 8px;
+    width: 3px;
+    border-radius: 0 3px 3px 0;
+    background: #fb7185;
+    animation: grow-y 220ms var(--ease-out-soft) both;
   }
-  .nav-link:hover::after {
-    transform: scaleX(0.6);
+  .side-link svg {
+    color: var(--color-sidebar-muted);
+    transition: color 160ms ease;
   }
-  .nav-link[aria-current="page"] {
-    font-weight: 600;
-  }
-  .nav-link[aria-current="page"]::after {
-    transform: scaleX(1);
+  .side-link:hover svg,
+  .side-link[aria-current="page"] svg {
+    color: #fda4af;
   }
 
-  .app-topbar select {
-    color: var(--color-aubergine-ink);
-  }
-  .topbar-button:hover {
-    background: var(--color-paper-white);
-    color: var(--color-aubergine-ink);
-  }
-}
-
-@layer components {
   /* ---- Sign-in page ------------------------------------------------------ */
 
   /* Staggered rise: set the delay per element with style={{ "--d": "120ms" }}. */
   .login-rise {
-    animation: page-enter 640ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation: page-enter 640ms var(--ease-out-soft) both;
     animation-delay: var(--d, 0ms);
   }
 
-  /* Ticker of sample system events on the ink panel. */
+  .login-hero-image {
+    animation: hero-zoom 18s ease-out both;
+  }
+
   .login-ticker {
     overflow: hidden;
   }
@@ -196,24 +358,8 @@
     animation-play-state: paused;
   }
 
-  /* Focus underline that grows from the left under the active field. */
   .login-field {
     position: relative;
-  }
-  .login-field::after {
-    content: "";
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    height: 2px;
-    background: var(--color-aubergine-ink);
-    transform: scaleX(0);
-    transform-origin: left;
-    transition: transform 260ms cubic-bezier(0.2, 0.7, 0.2, 1);
-  }
-  .login-field:focus-within::after {
-    transform: scaleX(1);
   }
 
   /* Indeterminate progress bar along the bottom of a pending button. */
@@ -223,16 +369,22 @@
     bottom: 0;
     height: 3px;
     width: 35%;
-    background: var(--color-buttery-highlight);
+    border-radius: 3px;
+    background: rgb(255 255 255 / 0.85);
     animation: login-progress 1s ease-in-out infinite;
   }
   .login-chip .login-progress {
-    background: var(--color-aubergine-ink);
+    background: var(--color-primary);
   }
-
+  .login-chip {
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-xs);
+  }
   .login-chip:hover {
-    border-color: var(--color-aubergine-ink);
-    background: var(--color-buttery-highlight);
+    border-color: var(--color-primary-muted);
+    background: var(--color-primary-soft);
+    box-shadow: var(--shadow-sm);
+    transform: translateY(-1px);
   }
 
   .login-shake {
@@ -240,6 +392,56 @@
   }
   .login-shake-alt {
     animation: login-shake-alt 420ms cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+  }
+}
+
+@keyframes page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes draw-line {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@keyframes grow-y {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes grow-x {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes hero-zoom {
+  from {
+    transform: scale(1.08);
+  }
+  to {
+    transform: scale(1);
   }
 }
 
@@ -295,17 +497,6 @@
   40%,
   60% {
     transform: translateX(6px);
-  }
-}
-
-@keyframes page-enter {
-  from {
-    opacity: 0;
-    transform: translateY(12px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
   }
 }
 
