@@ -23,6 +23,7 @@ export const NAV: NavItem[] = [
     label: "ผู้ขาย",
     roles: ["admin", "purchasing_manager", "approver", "warehouse_staff", "executive"],
   },
+  { href: "/transfers", label: "เติมสาขา" },
   { href: "/settings", label: "ตั้งค่า", roles: ["admin"] },
 ];
 

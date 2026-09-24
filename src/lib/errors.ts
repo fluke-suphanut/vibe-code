@@ -37,6 +37,16 @@ const MESSAGES: Record<string, string> = {
   idempotency_conflict: "รหัสอ้างอิงนี้ถูกใช้กับรายการอื่นแล้ว",
   invalid_reversal: "กลับรายการได้เฉพาะเข้าล็อตเดิมและทิศทางตรงข้ามกับรายการเดิม",
   already_reversed: "รายการนี้ถูกกลับรายการครบแล้ว",
+  request_site_not_branch: "ขอเติมสินค้าได้เฉพาะสาขา คลังกลางเป็นผู้ส่งของ",
+  request_empty: "คำขอต้องมีอย่างน้อยหนึ่งรายการที่จำนวนมากกว่า 0",
+  duplicate_item: "มีวัตถุดิบนี้ในคำขอแล้ว รวมเป็นรายการเดียว",
+  request_not_pending: "คำขอนี้ไม่ได้อยู่ในสถานะรออนุมัติ",
+  request_not_approved: "จัดส่งได้เฉพาะคำขอที่อนุมัติแล้วและยังไม่ได้ส่ง",
+  request_closed: "คำขอนี้ส่งของ รับของ หรือถูกปฏิเสธไปแล้ว",
+  transfer_not_in_transit: "ใบโอนนี้รับของไปแล้ว",
+  transfer_over_receipt: "จำนวนรับมากกว่าที่คลังส่งมาไม่ได้",
+  discrepancy_note_required: "รับไม่ครบ กรุณาระบุสาเหตุหรือความเสียหายเพื่อสอบสวน",
+  discrepancy_resolved: "ส่วนต่างนี้ปิดการสอบสวนแล้ว",
 };
 
 type PgError = { message?: string; code?: string } | null | undefined;
