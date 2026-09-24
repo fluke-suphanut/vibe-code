@@ -16,6 +16,7 @@
     "sb": "node scripts/sb.mjs",
     "db:reset": "node scripts/sb.mjs db reset && pnpm db:seed",
     "db:seed": "tsx scripts/seed/run.ts",
+    "db:seed:demo": "tsx scripts/seed/demo.ts",
     "db:types": "node scripts/sb.mjs gen types --schema public > src/lib/db/types.ts.tmp && mv src/lib/db/types.ts.tmp src/lib/db/types.ts",
     "db:test": "node scripts/sb.mjs test db",
     "verify": "pnpm typecheck && pnpm lint && node mock-data/validate.mjs && pnpm db:test && pnpm test"
