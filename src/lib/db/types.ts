@@ -211,6 +211,251 @@ export type Database = {
           },
         ]
       }
+      pos_menus: {
+        Row: {
+          created_at: string
+          id: string
+          name_th: string
+          pos_menu_code: string
+          price_thb: number | null
+          recipe_id: string | null
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          name_th: string
+          pos_menu_code: string
+          price_thb?: number | null
+          recipe_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name_th?: string
+          pos_menu_code?: string
+          price_thb?: number | null
+          recipe_id?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pos_menus_recipe_id_fkey"
+            columns: ["recipe_id"]
+            isOneToOne: false
+            referencedRelation: "recipes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      recipe_ingredients: {
+        Row: {
+          entered_qty: number
+          entered_unit: string
+          id: string
+          item_id: string
+          qty: number
+          recipe_version_id: string
+        }
+        Insert: {
+          entered_qty: number
+          entered_unit: string
+          id?: string
+          item_id: string
+          qty: number
+          recipe_version_id: string
+        }
+        Update: {
+          entered_qty?: number
+          entered_unit?: string
+          id?: string
+          item_id?: string
+          qty?: number
+          recipe_version_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "recipe_ingredients_item_id_fkey"
+            columns: ["item_id"]
+            isOneToOne: false
+            referencedRelation: "items"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "recipe_ingredients_recipe_version_id_fkey"
+            columns: ["recipe_version_id"]
+            isOneToOne: false
+            referencedRelation: "recipe_versions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      recipe_option_adjustments: {
+        Row: {
+          entered_qty: number | null
+          entered_unit: string | null
+          id: string
+          item_id: string
+          position: number
+          qty: number | null
+          recipe_option_id: string
+          replace_item_id: string | null
+          type: Database["public"]["Enums"]["recipe_adjustment_type"]
+        }
+        Insert: {
+          entered_qty?: number | null
+          entered_unit?: string | null
+          id?: string
+          item_id: string
+          position: number
+          qty?: number | null
+          recipe_option_id: string
+          replace_item_id?: string | null
+          type: Database["public"]["Enums"]["recipe_adjustment_type"]
+        }
+        Update: {
+          entered_qty?: number | null
+          entered_unit?: string | null
+          id?: string
+          item_id?: string
+          position?: number
+          qty?: number | null
+          recipe_option_id?: string
+          replace_item_id?: string | null
+          type?: Database["public"]["Enums"]["recipe_adjustment_type"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "recipe_option_adjustments_item_id_fkey"
+            columns: ["item_id"]
+            isOneToOne: false
+            referencedRelation: "items"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "recipe_option_adjustments_recipe_option_id_fkey"
+            columns: ["recipe_option_id"]
+            isOneToOne: false
+            referencedRelation: "recipe_options"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "recipe_option_adjustments_replace_item_id_fkey"
+            columns: ["replace_item_id"]
+            isOneToOne: false
+            referencedRelation: "items"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      recipe_options: {
+        Row: {
+          created_at: string
+          id: string
+          name_th: string
+          pos_option_code: string
+          price_thb: number
+          recipe_id: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          name_th: string
+          pos_option_code: string
+          price_thb?: number
+          recipe_id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name_th?: string
+          pos_option_code?: string
+          price_thb?: number
+          recipe_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "recipe_options_recipe_id_fkey"
+            columns: ["recipe_id"]
+            isOneToOne: false
+            referencedRelation: "recipes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      recipe_versions: {
+        Row: {
+          change_reason: string | null
+          created_at: string
+          created_by: string | null
+          effective_from: string
+          id: string
+          recipe_id: string
+          version: number
+        }
+        Insert: {
+          change_reason?: string | null
+          created_at?: string
+          created_by?: string | null
+          effective_from: string
+          id?: string
+          recipe_id: string
+          version: number
+        }
+        Update: {
+          change_reason?: string | null
+          created_at?: string
+          created_by?: string | null
+          effective_from?: string
+          id?: string
+          recipe_id?: string
+          version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "recipe_versions_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "app_users"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "recipe_versions_recipe_id_fkey"
+            columns: ["recipe_id"]
+            isOneToOne: false
+            referencedRelation: "recipes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      recipes: {
+        Row: {
+          code: string
+          created_at: string
+          id: string
+          name_th: string
+          updated_at: string
+        }
+        Insert: {
+          code: string
+          created_at?: string
+          id?: string
+          name_th: string
+          updated_at?: string
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          id?: string
+          name_th?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       sites: {
         Row: {
           code: string
@@ -316,9 +561,52 @@ export type Database = {
         }
         Returns: string
       }
+      create_recipe: {
+        Args: { p_code: string; p_name_th: string }
+        Returns: string
+      }
+      create_recipe_version: {
+        Args: {
+          p_change_reason?: string
+          p_effective_from: string
+          p_ingredients: Json
+          p_recipe_id: string
+        }
+        Returns: string
+      }
       delete_item_unit: {
         Args: { p_item_id: string; p_reason?: string; p_unit: string }
         Returns: undefined
+      }
+      delete_recipe_option: {
+        Args: { p_option_id: string; p_reason?: string }
+        Returns: undefined
+      }
+      explode_menu: {
+        Args: {
+          p_at?: string
+          p_menu_code: string
+          p_option_codes?: string[]
+          p_qty?: number
+        }
+        Returns: {
+          base_unit: Database["public"]["Enums"]["base_unit"]
+          item_code: string
+          item_id: string
+          qty: number
+          recipe_code: string
+          recipe_id: string
+          recipe_version_id: string
+          version: number
+        }[]
+      }
+      map_menu: {
+        Args: {
+          p_pos_menu_code: string
+          p_reason?: string
+          p_recipe_id: string
+        }
+        Returns: string
       }
       save_item_unit: {
         Args: {
@@ -326,6 +614,27 @@ export type Database = {
           p_reason?: string
           p_to_base: number
           p_unit: string
+        }
+        Returns: string
+      }
+      save_pos_menu: {
+        Args: {
+          p_name_th: string
+          p_pos_menu_code: string
+          p_price_thb: number
+          p_reason?: string
+          p_recipe_id: string
+        }
+        Returns: string
+      }
+      save_recipe_option: {
+        Args: {
+          p_adjustments: Json
+          p_name_th: string
+          p_pos_option_code: string
+          p_price_thb: number
+          p_reason?: string
+          p_recipe_id: string
         }
         Returns: string
       }
@@ -348,6 +657,19 @@ export type Database = {
         }
         Returns: undefined
       }
+      update_recipe: {
+        Args: { p_name_th: string; p_reason?: string; p_recipe_id: string }
+        Returns: undefined
+      }
+      update_recipe_version: {
+        Args: {
+          p_change_reason?: string
+          p_effective_from: string
+          p_ingredients: Json
+          p_version_id: string
+        }
+        Returns: undefined
+      }
     }
     Enums: {
       app_role:
@@ -360,6 +682,7 @@ export type Database = {
         | "executive"
       base_unit: "g" | "ml" | "pc"
       lot_policy: "FEFO" | "FIFO"
+      recipe_adjustment_type: "add" | "remove" | "replace"
       site_type: "central" | "branch"
       storage_type: "cold" | "frozen" | "dry"
     }
@@ -500,6 +823,7 @@ export const Constants = {
       ],
       base_unit: ["g", "ml", "pc"],
       lot_policy: ["FEFO", "FIFO"],
+      recipe_adjustment_type: ["add", "remove", "replace"],
       site_type: ["central", "branch"],
       storage_type: ["cold", "frozen", "dry"],
     },

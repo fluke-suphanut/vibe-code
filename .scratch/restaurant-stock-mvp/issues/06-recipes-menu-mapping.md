@@ -4,7 +4,7 @@
 
 **Blocked by:** 03
 
-**Status:** ready-for-agent
+**Status:** in-progress
 
 - [ ] ตาราง recipes, recipe_versions, recipe_ingredients, recipe_options, recipe_option_adjustments (add/remove/replace), pos_menus + RLS; seed จาก mock-data/recipes.json
 - [ ] ฟังก์ชัน `explode_menu(menu_code, option_codes, qty, at)` คืนรายการวัตถุดิบหน่วยฐาน หรือ error `no_recipe`
