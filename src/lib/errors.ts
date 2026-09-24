@@ -37,6 +37,14 @@ const MESSAGES: Record<string, string> = {
   idempotency_conflict: "รหัสอ้างอิงนี้ถูกใช้กับรายการอื่นแล้ว",
   invalid_reversal: "กลับรายการได้เฉพาะเข้าล็อตเดิมและทิศทางตรงข้ามกับรายการเดิม",
   already_reversed: "รายการนี้ถูกกลับรายการครบแล้ว",
+  no_recipe: "เมนูหรือตัวเลือกนี้ยังไม่มีสูตรที่มีผล ณ เวลาขาย",
+  recipe_version_locked: "เวอร์ชันนี้เริ่มใช้แล้ว แก้ไขไม่ได้ ให้สร้างเวอร์ชันใหม่แทน",
+  effective_from_in_past: "วันเริ่มใช้ต้องไม่ย้อนหลัง",
+  effective_from_out_of_order: "วันเริ่มใช้ต้องอยู่หลังเวอร์ชันก่อนหน้า และก่อนเวอร์ชันถัดไป",
+  change_reason_required: "กรุณาระบุเหตุผลการเปลี่ยนสูตร",
+  empty_recipe: "สูตรต้องมีส่วนผสมอย่างน้อยหนึ่งรายการ",
+  duplicate_ingredient: "มีวัตถุดิบซ้ำในสูตร รวมเป็นแถวเดียว",
+  invalid_adjustment: "การปรับส่วนผสมของตัวเลือกไม่ถูกต้อง",
 };
 
 type PgError = { message?: string; code?: string } | null | undefined;
