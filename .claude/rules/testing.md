@@ -13,5 +13,5 @@ paths:
 - `mock-data/scenarios.json` is the oracle: drive each step through the real command and assert its `expect` block. When a number looks wrong, fix it in mock-data and rerun `node mock-data/validate.mjs`; the test never hard-codes a different value.
 - Stock behaviour runs against local Supabase (pgTAP or integration tests through the Postgres functions). Mocks stop at the network edge: POS webhooks, email, clock.
 - Every stock-moving command test replays the same idempotency key and asserts the ledger is unchanged.
-- Freeze the clock at the mock "now" (`2026-09-24T03:00:00Z`) so expiry and recipe-version logic is deterministic.
+- Use `scenario()` from `tests/helpers/db.ts`: it freezes `app.now()` at the mock now, runs each actor under RLS in a savepoint, and rolls everything back.
 - Permission tests sign in as the mock-data users (`U-MGR-SIAM`, `U-DUAL`, …) instead of calling with the service role.

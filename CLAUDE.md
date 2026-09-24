@@ -9,7 +9,9 @@ Multi-branch restaurant stock web app: one central warehouse (คลังกล
 
 ## Stack
 
-Next.js (App Router, TypeScript) + pnpm · Supabase (Postgres, Auth, RLS) · Tailwind v4 · Vitest · Playwright. Ticket 01 scaffolds it; from then on `package.json` scripts are the command reference, and every ticket keeps the script contract `dev`, `test`, `typecheck`, `lint`, `e2e` working.
+Next.js 16 (App Router, TypeScript) + pnpm · Supabase (Postgres, Auth, RLS) · Tailwind v4 · Vitest · Playwright. `docs/architecture.md` holds the layout, database and test conventions every ticket follows; read it before adding a feature. `package.json` scripts are the command reference.
+
+@AGENTS.md
 
 Identifiers, commits and comments are English; all UI copy is Thai.
 
@@ -49,8 +51,8 @@ Lot policy per item · POS speaks our own JSON webhook contract (`mock-data/pos-
 
 ## Workspaces
 
-Superset runs tickets in parallel git worktrees. `.superset/setup.sh` copies `.env*` from the main checkout and reserves a per-workspace port in `.superset/.port`; start the app with `.superset/run.sh` (or `pnpm dev --port $(cat .superset/.port)`) so workspaces never share a port.
+Tickets run in parallel git worktrees. Each worktree has its own local Supabase stack through `pnpm sb …` (never bare `supabase`) and its own dev-server port (`.superset/.port`, reserved by `.superset/setup.sh`; start the app with `.superset/run.sh`).
 
 ## Done
 
-A change is done when `pnpm typecheck`, `pnpm lint` and `pnpm test` are green, each acceptance criterion it claims has a test, the mock-data scenarios it names pass, and UI changes have been screenshot-checked against `.claude/rules/ui.md`.
+A change is done when `pnpm verify` is green (typecheck, lint, mock-data validation, pgTAP, Vitest) after `pnpm db:reset`, each acceptance criterion it claims has a test, the mock-data scenarios it names pass, and UI changes pass `pnpm e2e` and a screenshot check against `.claude/rules/ui.md`.

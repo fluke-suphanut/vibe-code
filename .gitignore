@@ -4,8 +4,18 @@
 node_modules/
 .next/
 out/
+build/
+coverage/
 *.tsbuildinfo
 next-env.d.ts
+*.pem
+
+# test output
+playwright-report/
+test-results/
+
+# per-worktree local Supabase slot (scripts/sb.mjs)
+.supabase-local.json
 
 # env (copied into Superset workspaces by .superset/setup.sh, never committed)
 .env

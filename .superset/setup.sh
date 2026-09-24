@@ -39,4 +39,12 @@ else
   log "no package.json yet; skipping pnpm install"
 fi
 
+# 4. This workspace's own local Supabase stack (never share the main checkout's database).
+#    .env.local copied above points at the main checkout until `pnpm sb start` rewrites it.
+if [ -f package.json ] && docker info >/dev/null 2>&1; then
+  pnpm sb start && pnpm db:reset
+else
+  log "docker not running; run 'pnpm sb start && pnpm db:reset' before using the database"
+fi
+
 log "setup complete"

@@ -24,4 +24,9 @@ if [ -f "$PORT_FILE" ]; then
   rm -f "$PORT_FILE"
 fi
 
+# Stop and delete this workspace's Supabase containers and volumes.
+if [ -f "$WS/.supabase-local.json" ]; then
+  (cd "$WS" && node scripts/sb.mjs stop --no-backup) || log "could not stop Supabase stack"
+fi
+
 log "teardown complete"

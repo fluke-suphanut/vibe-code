@@ -1,0 +1,49 @@
+{
+  "name": "restaurant-stock",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "typecheck": "next typegen && tsc --noEmit",
+    "test": "vitest run",
+    "test:unit": "vitest run --project unit",
+    "test:db": "vitest run --project db",
+    "e2e": "playwright test",
+    "sb": "node scripts/sb.mjs",
+    "db:reset": "node scripts/sb.mjs db reset && pnpm db:seed",
+    "db:seed": "tsx scripts/seed/run.ts",
+    "db:types": "node scripts/sb.mjs gen types --schema public > src/lib/db/types.ts.tmp && mv src/lib/db/types.ts.tmp src/lib/db/types.ts",
+    "db:test": "node scripts/sb.mjs test db",
+    "verify": "pnpm typecheck && pnpm lint && node mock-data/validate.mjs && pnpm db:test && pnpm test"
+  },
+  "dependencies": {
+    "@supabase/ssr": "0.12.7",
+    "@supabase/supabase-js": "2.117.1",
+    "next": "16.3.6",
+    "react": "19.2.8",
+    "react-dom": "19.2.8",
+    "server-only": "^0.0.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.63.0",
+    "@tailwindcss/postcss": "^4",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "dotenv": "^18.0.3",
+    "eslint": "^9",
+    "eslint-config-next": "16.3.6",
+    "postgres": "^3.4.9",
+    "prettier": "^3.9.8",
+    "tailwindcss": "^4",
+    "tsx": "^4.23.15",
+    "typescript": "^5",
+    "uuid": "^14.0.2",
+    "vitest": "5.0.1"
+  },
+  "packageManager": "pnpm@11.4.0"
+}
