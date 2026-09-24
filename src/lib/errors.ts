@@ -4,6 +4,19 @@ const MESSAGES: Record<string, string> = {
   forbidden: "คุณไม่มีสิทธิ์ทำรายการนี้",
   not_found: "ไม่พบรายการ",
   invalid_input: "ข้อมูลไม่ถูกต้อง",
+  reason_required: "กรุณาระบุเหตุผล",
+  name_required: "กรุณาระบุชื่อ",
+  invalid_code: "รหัสใช้ได้เฉพาะตัวอักษรอังกฤษพิมพ์ใหญ่ ตัวเลข และขีด (-) ไม่เกิน 32 ตัว",
+  duplicate_code: "รหัสนี้ถูกใช้แล้ว",
+  invalid_timezone: "เขตเวลาไม่ถูกต้อง",
+  central_site_exists: "มีคลังกลางอยู่แล้ว ระบบรองรับคลังกลางเพียงแห่งเดียว",
+  site_in_use: "ลบ site นี้ไม่ได้เพราะมีข้อมูลอ้างอิง ให้ปิดใช้งานแทน",
+  location_in_use: "ลบจุดเก็บนี้ไม่ได้เพราะมีข้อมูลอ้างอิง ให้ปิดใช้งานแทน",
+  roles_required: "กรุณาเลือกอย่างน้อยหนึ่งบทบาท",
+  sites_required: "กรุณาเลือก site อย่างน้อยหนึ่งแห่ง หรือเลือกทุก site",
+  email_taken: "อีเมลนี้มีผู้ใช้แล้ว",
+  self_lockout_forbidden: "ไม่สามารถถอดบทบาทผู้ดูแลระบบหรือปิดใช้งานบัญชีของตัวเองได้",
+  password_too_short: "รหัสผ่านต้องยาวอย่างน้อย 8 ตัวอักษร",
 };
 
 type PgError = { message?: string; code?: string } | null | undefined;

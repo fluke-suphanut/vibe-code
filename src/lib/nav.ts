@@ -9,7 +9,10 @@ export type NavItem = {
 
 // Main navigation. Each ticket appends its own entries (one line each, keep this order):
 // overview, stock, purchasing, receiving, transfers, POS, waste, counts, recipes, reports, settings.
-export const NAV: NavItem[] = [{ href: "/", label: "ภาพรวม" }];
+export const NAV: NavItem[] = [
+  { href: "/", label: "ภาพรวม" },
+  { href: "/settings", label: "ตั้งค่า", roles: ["admin"] },
+];
 
 export function navFor(roles: readonly AppRole[]): NavItem[] {
   return NAV.filter((item) => !item.roles || item.roles.some((r) => roles.includes(r)));

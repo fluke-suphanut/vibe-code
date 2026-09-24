@@ -219,7 +219,79 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      create_app_user: {
+        Args: {
+          p_all_sites: boolean
+          p_code: string
+          p_email: string
+          p_name_th: string
+          p_reason: string
+          p_roles: Database["public"]["Enums"]["app_role"][]
+          p_site_ids: string[]
+          p_user_id: string
+        }
+        Returns: undefined
+      }
+      create_location: {
+        Args: {
+          p_code: string
+          p_name_th: string
+          p_reason: string
+          p_site_id: string
+        }
+        Returns: string
+      }
+      create_site: {
+        Args: {
+          p_code: string
+          p_is_pilot: boolean
+          p_name_th: string
+          p_reason: string
+          p_timezone: string
+          p_type: Database["public"]["Enums"]["site_type"]
+        }
+        Returns: string
+      }
+      delete_location: {
+        Args: { p_location_id: string; p_reason: string }
+        Returns: undefined
+      }
+      delete_site: {
+        Args: { p_reason: string; p_site_id: string }
+        Returns: undefined
+      }
+      update_app_user: {
+        Args: {
+          p_all_sites: boolean
+          p_is_active: boolean
+          p_name_th: string
+          p_reason: string
+          p_roles: Database["public"]["Enums"]["app_role"][]
+          p_site_ids: string[]
+          p_user_id: string
+        }
+        Returns: undefined
+      }
+      update_location: {
+        Args: {
+          p_is_active: boolean
+          p_location_id: string
+          p_name_th: string
+          p_reason: string
+        }
+        Returns: undefined
+      }
+      update_site: {
+        Args: {
+          p_is_active: boolean
+          p_is_pilot: boolean
+          p_name_th: string
+          p_reason: string
+          p_site_id: string
+          p_timezone: string
+        }
+        Returns: undefined
+      }
     }
     Enums: {
       app_role:
