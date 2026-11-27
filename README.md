@@ -1,5 +1,7 @@
 # Restaurant Stock
 
+![Banner: a warehouse full of crates linked by dotted lines to three small shop stalls](docs/banner.png)
+
 A web app that tracks ingredient stock for a restaurant group with one central warehouse and several branches.
 
 Portfolio: https://suphanut.pages.dev
