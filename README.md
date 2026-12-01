@@ -202,6 +202,6 @@ Portfolio: https://suphanut.pages.dev
 
 ## License & Ownership
 
-This repository has no licence file, so default copyright applies. The food photos in `public/images/` come from Wikimedia Commons under CC0, CC BY or CC BY-SA licences, with credits in `public/images/CREDITS.md`. The Supabase agent skills in `.claude/skills/` come from the `supabase/agent-skills` repository, as `skills-lock.json` records.
+No licence file; all rights reserved by the author. The food photos in `public/images/` come from Wikimedia Commons under CC0, CC BY or CC BY-SA licences, with credits in `public/images/CREDITS.md`. The Supabase agent skills in `.claude/skills/` come from the `supabase/agent-skills` repository, as `skills-lock.json` records.
 
 Maintained by fluke-suphanut.
