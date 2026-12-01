@@ -96,7 +96,7 @@ You need Node.js, pnpm, Docker and the Supabase CLI.
 
 ## Configuration
 
-The app reads these variables: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`, `DATABASE_URL`, `SEED_USER_PASSWORD`, `POS_WEBHOOK_SECRET` and `DEMO_LOGIN`.
+`.env.example` lists these variables: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`, `DATABASE_URL`, `SEED_USER_PASSWORD`, `POS_WEBHOOK_SECRET` and `DEMO_LOGIN`.
 
 | Variable | Used for |
 | --- | --- |
